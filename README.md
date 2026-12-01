@@ -174,6 +174,7 @@
 | 13.7    | 15/11/2026 | Matihues Quevedo Mijail Alexander    | Correccion del Sprint 3 y eliminacion de datos incorrectos |
 | 13.8    | 16/11/2026 | Jara Espinoza Miguel Angel           | Consolidación AV2 (`Insights AV2`, `5.1`, commits `5.2.3.4`, 16 controladores Swagger `5.2.3.6`, evidencias `5.3.3`, `5.4`, `Student Outcome 3` y Anexos) |
 | 13.9    | 25/11/2026 | Jara Espinoza Miguel Angel           | Correcciones de mejora continua, erratas y evidencias GitHub post-AV2: unificación de edad (`24 años`) en Entrevista #6, migración de la Tabla de Contenidos a anclas internas `#` (`111/111`), corrección de `Team Volta` → `VoltLab`, `Caratula` → `Carátula`, `Empeiza` → `Empieza`, captura de la organización en GitHub y actualización de capturas completas de GitHub Insights para los 4 repositorios |
+| 14.0    | 01/12/2026 | Matihues Quevedo Mijail Alexander    | Actualización de Student Outcome 3 (`TB2`), Conclusiones y Recomendaciones finales (`TB2`), estructura de `Insights TB2` y Anexos A y E |
 
 ---
 
