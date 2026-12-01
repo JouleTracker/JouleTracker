@@ -440,6 +440,12 @@ En esta sección se presentan las métricas de colaboración obtenidas mediante 
   - [5.2.4 Sprint 4](#524-sprint-4)
   - [5.2.4.1 Sprint Planning](#5241-sprint-planning)
   - [5.2.4.2 Aspect Leaders and Collaborators](#5242-aspect-leaders-and-collaborators)
+    - [5.2.4.3. Sprint Backlog 4](#5243-sprint-backlog-4)
+    - [5.2.4.4. Development Evidence for Sprint Review](#5244-development-evidence-for-sprint-review)
+    - [5.2.4.5. Execution Evidence for Sprint Review](#5245-execution-evidence-for-sprint-review)
+    - [5.2.4.6. Services Documentation Evidence for Sprint Review](#5246-services-documentation-evidence-for-sprint-review)
+    - [5.2.4.7. Software Deployment Evidence for Sprint Review](#5247-software-deployment-evidence-for-sprint-review)
+    - [5.2.4.8. Team Collaboration Insights during Sprint](#5248-team-collaboration-insights-during-sprint)
   - [5.3. Validation Interviews (Etapa de Validación del Producto)](#53-validation-interviews-etapa-de-validación-del-producto)
     - [5.3.1. Diseño de Entrevistas](#531-diseño-de-entrevistas)
     - [5.3.2. Registro de Entrevistas](#532-registro-de-entrevistas)
@@ -3134,6 +3140,134 @@ Con el objetivo de evidenciar la participación equitativa y el aporte continuo 
 | Vidal Castro, Miguel Angel | Gossk | C | C | L | C | C |
 | Matihues Quevedo, Mijail Alexander | Anyone260 | C | C | C | L | C |
 | Velasquez Velasquez, Rodrigo | Rodrigov233 | C | C | C | C | L |
+
+#### 5.2.4.3. Sprint Backlog 4
+
+*(Pendiente de completar por el equipo con la tabla de User Stories / Work-Items del Sprint 4, la captura del tablero Jira y el URL público del Board).*
+
+#### 5.2.4.4. Development Evidence for Sprint Review
+
+*(Pendiente de completar por el equipo con la tabla de commits, Pull Requests y ramas GitFlow de `Backend`, `Frontend` y `JouleTracker-LandingPage`).*
+
+#### 5.2.4.5. Execution Evidence for Sprint Review
+
+En esta sección se presentan las evidencias de ejecución en producción de las funcionalidades completadas y estabilizadas durante el Sprint 4, integrando la aplicación web Angular (`jouletracker-front`), la Landing Page (`JouleTracker-LandingPage`) y la API Spring Boot (`jouletracker-api`) sobre Supabase PostgreSQL.
+
+##### Pruebas Automatizadas y Compilación Verificadas (Sprint 4)
+
+| Repositorio | Suite / Comando ejecutado | Resultado verificado |
+|---|---|---|
+| **Backend (`Spring Boot`)** | `.\mvnw.cmd test` | **341 / 341** pruebas pasadas (`0` fallos, `0` errores, `BUILD SUCCESS`) |
+| **Frontend (`Angular`)** | `npx ng test --watch=false` y `npm run build` | **28** archivos / **91** pruebas unitarias pasadas y build de producción limpio |
+| **Landing Page** | `node --test tests/landing.test.cjs` | **9 / 9** pruebas automatizadas pasadas |
+
+##### Consumo Energético, Meta Mensual y Comparativa por Período (`/consumo`)
+Visualización de consumo agrupado por hora (`Day`), por día (`Week` / `Month`) y por mes (`Year`), distribución por dispositivos sin entradas de consumo nulo, meta mensual (`US-28`), comparativa frente al período anterior (`By period` / `Weekly`) e historial diario consolidado.
+
+![Ejecución de Consumo Energético y Meta Mensual en Sprint 4](report/images/SprintReview/sprint4-consumo.png)
+
+**Figura:** Vista `/consumo` en producción conectada al Backend API mostrando KPIs, meta mensual, evolución agregada, distribución por dispositivos, comparativa vs. período anterior e historial diario.
+
+##### Reportes y Evolución de Consumo (`/reportes`)
+Consulta histórica filtrable por rango de fechas y dispositivo con gráfico de barras agregado por día y exportación en CSV y PDF.
+
+![Ejecución de Reportes y Evolución de Consumo en Sprint 4](report/images/SprintReview/sprint4-reportes.png)
+
+**Figura:** Vista `/reportes` en producción con KPIs del período, evolución diaria en kWh y tabla de historial exportable.
+
+##### Alertas Inteligentes y Umbral Mensual (`/alertas`)
+Configuración del umbral mensual de consumo (`US-26`), historial de alertas activas/leídas y prevención de sobrecarga con control de sesión para evitar reapertura repetitiva del modal al navegar entre vistas.
+
+![Ejecución de Alertas y Umbral Mensual en Sprint 4](report/images/SprintReview/sprint4-alertas.png)
+
+**Figura:** Vista `/alertas` en producción mostrando la tarjeta de umbral mensual (`US-26`) y el listado depurado de alertas.
+
+##### Configuración del Hogar y Planes de Suscripción (`/configuracion`)
+Gestión de tarifa eléctrica y configuración del hogar junto con los planes de suscripción (`Free`, `Plus`, `Pro`) integrados con Stripe Checkout.
+
+![Ejecución de Configuración y Suscripciones Stripe en Sprint 4](report/images/SprintReview/sprint4-configuracion.png)
+
+**Figura:** Vista `/configuracion` en producción mostrando la sección de planes de suscripción y configuración del hogar.
+
+##### Landing Page — Sección Solución (`US-09`)
+Actualización de la sección `#solucion` de la Landing Page destacando alertas de sobrecarga, estimación de costos y KPIs en español e inglés.
+
+![Ejecución de Landing Page sección Solución US-09](report/images/SprintReview/sprint4-landing-solucion.png)
+
+**Figura:** Sección `#solucion` de la Landing Page desplegada en GitHub Pages reflejando los flujos de alertas y estimación de costos (`US-09`).
+
+* **Enlace del Frontend desplegado:** https://jouletracker-front.onrender.com/
+* **Enlace del Backend API desplegado:** https://jouletracker-api-kmok.onrender.com
+* **Enlace de la Landing Page desplegada:** https://jouletracker.github.io/JouleTracker-LandingPage/
+
+#### 5.2.4.6. Services Documentation Evidence for Sprint Review
+
+Durante el Sprint 4 se amplió la documentación OpenAPI 3.1 / Swagger UI (`https://jouletracker-api-kmok.onrender.com/swagger-ui/index.html`) incorporando los nuevos controladores de metas mensuales, umbrales, preferencias de notificación, suscripciones con Stripe, configuración del hogar, recomendaciones y administración de usuarios, además de la agregación temporal en los endpoints de energía.
+
+##### Controladores nuevos y actualizados en Sprint 4 (`base /api/v1`)
+
+| Bounded Context | Controlador | Rutas principales | Descripción |
+|---|---|---|---|
+| Alerts | `MonthlyGoalsController` | `GET /api/v1/monthly-goals/current`, `POST`, `PUT`, `DELETE /api/v1/monthly-goals` | Gestión de meta mensual de consumo en kWh (`US-28`). |
+| Alerts | `MonthlyConsumptionThresholdController` | `GET`, `PUT /api/v1/monthly-consumption-thresholds` | Configuración y evaluación del umbral mensual de consumo (`US-26`). |
+| Alerts | `NotificationPreferencesController` | `GET`, `PUT /api/v1/notification-preferences` | Preferencias de notificación por correo y alertas críticas. |
+| Billing | `SubscriptionsController` | `GET /api/v1/subscriptions/current`, `POST /api/v1/subscriptions/checkout-session`, `POST /api/v1/subscriptions/confirm-session`, `POST /api/v1/subscriptions/webhook` | Gestión de planes (`FREE`, `PLUS`, `PRO`) e integración de pagos con Stripe Checkout. |
+| Monitoring Space | `HomeConfigurationController` | `GET`, `PUT /api/v1/home-configuration` | Configuración de tarifa eléctrica, nombre del hogar y parámetros base. |
+| Recommendations | `RecommendationsController` | `GET`, `POST`, `PATCH /api/v1/recommendations` | Generación, consulta y emisión de recomendaciones de ahorro energético. |
+| Admin / IAM | `UsersController` | `GET`, `PATCH /api/v1/admin/users` | Gestión administrativa de cuentas y estados de usuario. |
+| Energy Monitoring | `EnergyReadingsController`, `ConsumptionHistoriesController`, `DeviceDistributionsController` | `GET /api/v1/energy-readings`, `GET /api/v1/consumption-histories`, `GET /api/v1/device-distributions` | Agregación por hora/día/mes, historial diario consolidado y agrupación por `deviceId` filtrando consumos en cero. |
+
+![Documentación Swagger UI actualizada en Sprint 4](report/images/SprintReview/sprint4-swagger.png)
+
+**Figura:** Vista de Swagger UI en Render (`JouleTracker Platform 0.0.1-SNAPSHOT OAS 3.1`) mostrando los grupos de controladores incorporados y actualizados en el Sprint 4.
+
+#### 5.2.4.7. Software Deployment Evidence for Sprint Review
+
+En el Sprint 4 se mantuvo el despliegue continuo en la nube conectando los repositorios principales de GitHub con Render y GitHub Pages:
+
+1. **Backend API (`jouletracker-api-kmok.onrender.com`):** Servicio Docker en Render desplegado desde `main` (`90e16a9`) conectado a PostgreSQL en **Supabase**, con variables de entorno para JWT, Brevo y Stripe.
+2. **Frontend Web App (`jouletracker-front.onrender.com`):** Sitio estático en Render desplegado desde `master` (`79d7474`), incluyendo el enrutamiento SPA (`_redirects`), soporte bilingüe (`ES`/`EN`) y el nuevo favicon SVG corporativo.
+3. **Landing Page (`jouletracker.github.io/JouleTracker-LandingPage/`):** Despliegue estático automático vía **GitHub Pages** desde `main` (`2f2a23f`).
+
+![Resumen de servicios activos desplegados en Render en Sprint 4](report/images/SprintReview/sprint4-render-overview.png)
+
+**Figura:** Panel de Render mostrando ambos servicios en estado *Deployed* (`jouletracker-front` y `jouletracker-api`) al cierre del Sprint 4.
+
+#### 5.2.4.8. Team Collaboration Insights during Sprint
+
+Con el objetivo de evidenciar la colaboración continua de los integrantes de VoltLab durante el Sprint 4, se presentan las capturas completas (*full-page*) actualizadas de GitHub Insights de los cuatro repositorios del proyecto (`Backend`, `Frontend`, `JouleTracker-LandingPage` y `JouleTracker`).
+
+![GitHub Insights Sprint 4 - Pulse Backend](report/images/Insights/sprint4-insights-backend-pulse.png)
+
+**Figura:** Métricas de actividad (*Pulse*) en `JouleTracker/Backend` (`12` PRs mergeados, `52` commits de `5` autores).
+
+![GitHub Insights Sprint 4 - Contribuciones Backend](report/images/Insights/sprint4-insights-backend-contributors.png)
+
+**Figura:** Distribución de contribuciones por integrante en `JouleTracker/Backend` durante el Sprint 4.
+
+![GitHub Insights Sprint 4 - Pulse Frontend](report/images/Insights/sprint4-insights-frontend-pulse.png)
+
+**Figura:** Métricas de actividad (*Pulse*) en `JouleTracker/Frontend` (`13` PRs mergeados, `54` commits de `5` autores).
+
+![GitHub Insights Sprint 4 - Contribuciones Frontend](report/images/Insights/sprint4-insights-frontend-contributors.png)
+
+**Figura:** Distribución de contribuciones por integrante en `JouleTracker/Frontend` durante el Sprint 4.
+
+![GitHub Insights Sprint 4 - Pulse Landing Page](report/images/Insights/sprint4-insights-landing-pulse.png)
+
+**Figura:** Métricas de actividad (*Pulse*) en `JouleTracker/JouleTracker-LandingPage` (`8` PRs mergeados, `22` commits de `3` autores).
+
+![GitHub Insights Sprint 4 - Contribuciones Landing Page](report/images/Insights/sprint4-insights-landing-contributors.png)
+
+**Figura:** Distribución de contribuciones por integrante en `JouleTracker/JouleTracker-LandingPage` durante el Sprint 4.
+
+![GitHub Insights Sprint 4 - Pulse VoltLab](report/images/Insights/sprint4-insights-voltlab-pulse.png)
+
+**Figura:** Métricas de actividad (*Pulse*) en `JouleTracker/JouleTracker` (repositorio del informe) durante el Sprint 4.
+
+![GitHub Insights Sprint 4 - Contribuciones VoltLab](report/images/Insights/sprint4-insights-voltlab-contributors.png)
+
+**Figura:** Distribución de contribuciones por integrante en `JouleTracker/JouleTracker` durante el Sprint 4.
 
 ## 5.3. Validation Interviews (Etapa de Validación del Producto)
 
