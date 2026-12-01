@@ -3392,6 +3392,31 @@ No obstante, las hipótesis todavía no cuentan con evidencia cuantitativa sufic
 
 En conjunto, JouleTracker cuenta con una base funcional y técnica consolidada, pero necesita completar las funcionalidades planificadas, fortalecer su infraestructura y recopilar evidencia cuantitativa para demostrar su viabilidad como solución comercial.
 
+### TB2 – Release Review (Sprint 4 / Cierre del Producto)
+
+Al cierre de la etapa **TB2 (Sprint 4)**, VoltLab completó la integración integral *end-to-end* entre el Frontend (`JouleTracker/Frontend`) y el Backend (`JouleTracker/Backend`), ejecutando **82 SP** en 21 ítems técnicos y funcionales (16 User Stories y 5 Technical Stories) junto con la consolidación de la Landing Page (**13 SP**, completando **95 SP**). En esta iteración se eliminaron las simulaciones restantes en `localStorage`, se integró la pasarela Stripe en modo *test* (`TS-18`, `US-46`), se completó la gestión de cuenta y seguridad en IAM/User Management (`TS-03`, `US-03`, `US-04`, `TS-12`, `US-22`, `US-25`, `US-40`, `US-49`), se implementaron los servicios de alertas automáticas, metas y notificaciones críticas (`TS-14`, `TS-19`, `US-26`, `US-27`, `US-28`, `US-38`), recomendaciones (`US-30`), exportación CSV/PDF (`US-47`), configuración de hogar y áreas MYPE (`US-32`, `US-48`), la estandarización de `en_US` como idioma por defecto y las **6 mejoras heurísticas** identificadas tras la validación.
+
+Al contrastar los resultados obtenidos en las validaciones (sección `5.3`) y el cierre técnico del producto frente al marco **Lean UX** del Capítulo I, se concluye lo siguiente:
+
+* **Frente al Lean UX Problem Statement:**
+  Las seis entrevistas de validación realizadas a representantes de hogares urbanos (Jesús, Fabrizio, Fabrizzio) y pequeños negocios (Diana, Eduardo, Ricardo) confirmaron que el problema central —la gestión reactiva basada en el recibo mensual y la falta de visibilidad sobre picos o fallas— afecta directamente su economía. Los usuarios recorrieron la Landing Page y la aplicación web sin asistencia, validando que JouleTracker responde de manera clara a dicha brecha mediante monitoreo, proyección de gasto y alertas preventivas.
+
+* **Frente a los Lean UX Assumptions:**
+  * *Supuestos de usuarios y funcionalidades:* Quedaron **respaldados cualitativamente**. Ambos segmentos interpretaron los indicadores del dashboard sin requerir conocimientos eléctricos avanzados. Además, las necesidades emergentes detectadas durante las pruebas se incorporaron en el Sprint 4 (comparativas semanales detalladas, banners prominentes de sobrecarga, metas mensuales, avatar visual de equipos, accesibilidad visual, agrupación formal por `businessAreaId` y alertas compartidas para socios MYPE).
+  * *Supuestos de negocio:* Aunque en TB2 se habilitó técnicamente el flujo de suscripciones (`Starter`, `Plus`, `Pro`) con Stripe Checkout en modo *test* (`TS-18`, `US-46`), persisten supuestos por comprobar en operación comercial real: la disposición efectiva de pago de las MYPEs, los costos reales de adquisición/instalación de hardware IoT y la retención orgánica tras varios ciclos de facturación.
+
+* **Frente a los Lean UX Hypothesis Statements y Criterios de Éxito:**
+
+| Hipótesis / Criterio Lean UX | Meta planteada | Resultado tras validaciones y cierre TB2 | Estado |
+| :--- | :--- | :--- | :--- |
+| **HS-01 (Sensores IoT)** | >= 90% de sensores con transmisión continua sin caídas > 7 días | El Backend soporta ingesta de telemetría (`TS-07`), estado (`TS-08`) y evaluación automática de alertas (`TS-14`), pero las pruebas se ejecutaron sin despliegue prolongado de hardware físico en campo. | **Pendiente de validación en campo** |
+| **HS-02 (Dashboard en tiempo real)** | >= 80% de usuarios activos consulta el dashboard >= 2 veces/semana | El 100% de entrevistados comprendió la lectura en tiempo real y manifestó utilidad para seguimiento frecuente; falta medir recurrencia real en producción. | **Validado cualitativamente / Sin métrica longitudinal** |
+| **HS-03 (Proyección de costo mensual)** | 75% revisa su proyección antes de los últimos 5 días del ciclo | Fue una de las funciones mejor valoradas en hogares urbanos para anticipar el monto del recibo; requiere medición de uso continuo en ciclos reales. | **Validado cualitativamente / Sin métrica longitudinal** |
+| **HS-04 (Analítica histórica)** | > 70% usa filtros de fecha para comparar frente al mes anterior | Los usuarios valoraron el historial y solicitaron mayor detalle semanal (`Heurística #2`), lo cual se implementó en TB2 con filtros `from/to`, comparativa semanal y exportación CSV/PDF (`US-47`). | **Validado cualitativamente y fortalecido en TB2** |
+| **HS-05 (Alertas preventivas)** | 60% configura al menos 1 límite y 70% visualiza notificaciones | Fue la prioridad crítica en MYPEs (evitar pérdida de mercadería o daño en maquinaria) y hogares. En TB2 se completó la evaluación automática (`TS-14`), correo crítico vía Brevo (`TS-19`), banners prominentes (`US-27` / `Heurística #5`), umbrales (`US-26`), meta mensual (`US-28`) y preferencias (`US-38`). | **Validado cualitativamente y completado en TB2** |
+| **HS-06 (Segmentación por áreas MYPE)** | 80% de PYMEs asigna sensores a > 1 área estructurada | Los administradores MYPE validaron el valor de separar zonas y compartir avisos con socios (`Heurística #6`). En TB2 se consolidó mediante `businessAreaId` y destinatarios compartidos por área (`US-32`, `TS-19`). | **Validado cualitativamente y consolidado en TB2** |
+| **Criterios de éxito de negocio Lean UX** | Conversión Landing 15%, Retención > 65%, 8% MYPE en pago, Churn < 5% | El embudo completo (Landing -> Registro/Verificación -> Web App -> Checkout Stripe test) está operativo al cierre de TB2, pero requiere tráfico real e instrumentación analítica para medir las tasas reales. | **Pendiente de validación cuantitativa** |
+
 ## Recomendaciones
 
 ### AV1 – Sprint Review (Sprint 1)
@@ -3410,6 +3435,24 @@ Se recomendó documentar los endpoints antes de iniciar la integración entre Fr
 
 Para el siguiente avance, se recomienda completar las funcionalidades pendientes de JouleTracker y mejorar la experiencia de usuario a partir de los hallazgos de validación. 
 En el Backend, se recomienda implementar la recuperación de contraseña, los pagos mediante Stripe, la actualización de perfil y las alertas por correo mediante Brevo, además de evaluar WhatsApp como canal complementario. Asimismo, es necesario realizar un piloto con sensores físicos para validar la transmisión de datos y revisar la capacidad del entorno de producción para evitar inconvenientes durante las demostraciones. También se deben incorporar al Product Backlog las mejoras solicitadas por los usuarios, especialmente la accesibilidad visual, las comparaciones semanales, las alertas más visibles y el acceso multiusuario.
+
+### TB2 – Release Review y Roadmap Futuro del Producto
+
+Habiendo completado las funcionalidades centrales del Product Backlog y las seis oportunidades de mejora heurísticas durante el Sprint 4, las recomendaciones finales y el **Roadmap futuro de JouleTracker** se orientan a su transición hacia un piloto real y operación comercial:
+
+#### Corto plazo (Paso a producción y aseguramiento de calidad)
+* **Activación productiva de integraciones externas:** Migrar la pasarela **Stripe** (`TS-18`) de modo *test* a entorno productivo con gestión completa de renovaciones, fallos de cobro y *webhooks* verificados; complementar la preferencia persistida de **WhatsApp** (`US-38` / *Heurística #1*) con la integración real de WhatsApp Business API; y, de requerirse acceso social en futuras versiones, implementar flujo OAuth 2.0 real para Google/Apple.
+* **Instrumentación de métricas Lean UX:** Incorporar analítica de eventos y embudos en la Landing Page y en la aplicación Angular para medir cuantitativamente la tasa de conversión (meta: 15%), frecuencia semanal de consulta (`HS-02`), retención mensual (meta: > 65%), migración de MYPEs a planes de pago (meta: 8%) y tasa de cancelación (meta: < 5% trimestral).
+* **Automatización de pruebas y CI/CD:** Ampliar la cobertura de pruebas *end-to-end* (E2E) sobre los flujos críticos de IAM, pagos, alertas y reportes, integrándolas en pipelines de GitHub Actions antes del despliegue automático en Render.
+
+#### Mediano plazo (Piloto IoT en campo y segunda validación UX)
+* **Piloto con hardware IoT físico:** Desplegar sensores de medición eléctrica reales (p. ej., enchufes inteligentes o pinzas amperimétricas con ESP32) en una muestra controlada de hogares y MYPEs durante 30 a 60 días para validar cuantitativamente `HS-01` (estabilidad de transmisión >= 90% sin caídas mayores a 7 días) y calibrar el cálculo de consumo fantasma (*Standby Power*).
+* **Segunda ronda de validación heurística:** Realizar pruebas de usabilidad focalizadas con adultos mayores y administradores MYPE para verificar en campo la efectividad de las mejoras incorporadas en TB2 (controles `A+ / A-` y alto contraste, banners de sobrecarga en `/sensores` y `/consumo`, e iconografía de equipos).
+
+#### Largo plazo (Escalamiento del ecosistema JouleTracker)
+* **Aplicación móvil nativa / PWA:** Desarrollar una aplicación móvil dedicada (o Progressive Web App con notificaciones *push* nativas) siguiendo las *Mobile Style Guidelines* del Capítulo IV para agilizar la respuesta ante alertas críticas fuera del establecimiento o vivienda.
+* **Analítica predictiva e inteligencia de fallas:** Incorporar modelos de *Machine Learning* sobre las series históricas de telemetría para anticipar fallas eléctricas en maquinaria comercial (cámaras de frío, compresores) antes de que ocurran sobrecargas o disparos del interruptor térmico.
+* **Alianzas estratégicas:** Establecer convenios con electricistas, proveedores de hardware IoT de bajo costo y asociaciones de microempresarios para ofrecer paquetes llave en mano (hardware + suscripción Plus/Pro).
 
 ## Video About-the-Team – VoltLab
 
