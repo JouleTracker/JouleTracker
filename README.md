@@ -233,6 +233,17 @@ En esta sección se presentan las métricas de colaboración obtenidas mediante 
 
 **Figura:** Detalle de commits, adiciones y eliminaciones por colaborador en el repositorio JouleTracker durante la AV2.
 
+
+## Insights TB2
+
+En esta sección se presentan las métricas de colaboración obtenidas mediante GitHub Insights correspondientes al cierre final del proyecto (**TB2 – Sprint 4**). Estas evidencias reflejan la actividad acumulada, frecuencia de commits, Pull Requests y participación de los integrantes de VoltLab rumbo al cierre del Trabajo Final.
+
+<!-- TODO: Subir capturas finales a report/images/Insights/ y descomentar -->
+<!-- ![Project Report Collaboration Insights TB2](report/images/Insights/tb2-insights-report-pulse.png) -->
+<!-- ![Project Report Contributors TB2](report/images/Insights/tb2-insights-report-contributors.png) -->
+
+*(Pendiente adjuntar capturas finales de GitHub Insights al cierre de commits y releases TB2).*
+
 ---
 
  <div style="page-break-after: always;"></div>
@@ -3628,6 +3639,7 @@ Videos de exposición del proyecto. La relación se amplía con cada entrega.
 | --- | --- | --- |
 | AV1 | Exposición AV1 – Sprint Review (Semana 4) | https://upcedupe-my.sharepoint.com/:v:/g/personal/u202512856_upc_edu_pe/IQCcVnA86T4QTr-Q8NM1xCGmAQ0SN2movemV7qMLGIxLcds?e=YFStMk&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D |
 | AV2 | Exposición AV2 – Sprint Review (Semana 12) | https://drive.google.com/file/d/1mfNkhpM8lRtFV0cmCwdj6kuTZ_nlUFIE/view?usp=drivesdk |
+| TB2 | Exposición TB2 – Release Review / Trabajo Final (Semana 15) | *Pendiente enlace de exposición con PPT* |
 
 <div style="page-break-before: always;"></div>
 
@@ -3699,6 +3711,6 @@ Diagramas de clases de la sección 4.7.1 que el equipo mantiene como código en 
 | Product Navigation – Sprint 1 | Ejecución de la Landing Page desplegada | Google Drive | https://drive.google.com/file/d/1v6G61TiA350A7FiNq-jFrFq6u096fupr/view?usp=sharing |
 | Product Navigation – Sprint 2 | Ejecución de la Web Application desplegada | Microsoft Stream | https://upcedupe-my.sharepoint.com/:v:/g/personal/u202314186_upc_edu_pe/IQA44UOoizuXTKtjNNVSucmHAaF7QsB-ggFVLe-lBus9X34?e=YKwjz8&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D |
 | Validation Interviews – Sprint 3 | Video consolidado de las entrevistas de validación. Los enlaces por entrevista figuran en la sección 5.3.2. | Google Vids | https://docs.google.com/videos/d/1pbwGMrpZxYrKGhcpf_nmrQ2SVKcwi-aBl0wV3Ilaba0/play?usp=sharing |
-| About-the-Product | Video promocional del producto, incrustado en la Landing Page | YouTube | https://www.youtube.com/watch?v=UYQWInpBB8s |
-| About-the-Team | Sesión de trabajo, roles del equipo y aprendizajes del desarrollo de JouleTracker, incrustado en la Landing Page | YouTube | https://www.youtube.com/watch?v=QbeDnsBkNYQ |
-
+| Product Navigation – TB2 (Trabajo Final) | Ejecución de la Web Application integrada al cierre de TB2 | *Pendiente* | *Pendiente enlace* |
+| About-the-Product | Video promocional del producto, incrustado en la Landing Page | YouTube / Google Vids | https://www.youtube.com/watch?v=UYQWInpBB8s <br> *Actualizar si hay nueva URL TB2* |
+| About-the-Team | Sesión de trabajo, roles del equipo y aprendizajes del desarrollo de JouleTracker, incrustado en la Landing Page | YouTube / Microsoft Stream | YouTube: https://www.youtube.com/watch?v=QbeDnsBkNYQ <br> Stream: *Pendiente enlace TB2* |
