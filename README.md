@@ -3114,7 +3114,7 @@ Con el objetivo de evidenciar la participación equitativa y el aporte continuo 
 | Sprint # | 4 |
 | Date | 01/12/2026 |
 | Time | 06:00 PM |
-| Location | Virtual |
+| Location | Virtual, Whatsapp |
 | Prepared by | Miguel Angel Jara Espinoza |
 | Attendees | JouleTracker Team |
 | Sprint 3 Review Summary | Durante el Sprint 3, el equipo completó la primera etapa de desarrollo del backend, sentando las bases para los servicios de la plataforma. Este avance permitió al equipo continuar con las funcionalidades restantes del backend y su integración con el frontend. |
