@@ -371,12 +371,16 @@ En esta sección se presentan las métricas de colaboración obtenidas mediante 
       - [4.7.1.2. Frontend Web Application Class Diagram (JouleTracker Web App)](#4712-frontend-web-application-class-diagram-jouletracker-web-app)
   - [4.8. Database Design](#48-database-design)
     - [4.8.1. Database Diagrams](#481-database-diagrams)
-  - [1. User Management Database Diagram](#1-user-management-database-diagram)
-  - [2. Monitoring Space Database Diagram](#2-monitoring-space-database-diagram)
-  - [3. Device Management Database Diagram](#3-device-management-database-diagram)
-  - [4. Energy Monitoring Database Diagram](#4-energy-monitoring-database-diagram)
-  - [5. Consumption Analysis Database Diagram](#5-consumption-analysis-database-diagram)
-  - [6. Recommendation Management Database Diagram](#6-recommendation-management-database-diagram)
+      - [1. IAM and User Management Database Diagram](#1-iam-and-user-management-database-diagram)
+      - [2. Monitoring Space Database Diagram](#2-monitoring-space-database-diagram)
+      - [3. Device Management Database Diagram](#3-device-management-database-diagram)
+      - [4. Energy Monitoring and Consumption Analysis Database Diagram](#4-energy-monitoring-and-consumption-analysis-database-diagram)
+      - [5. Alert Management Database Diagram](#5-alert-management-database-diagram)
+      - [6. Monthly Goals Database Diagram](#6-monthly-goals-database-diagram)
+      - [7. Business Energy Management Database Diagram](#7-business-energy-management-database-diagram)
+      - [8. Billing Database Diagram](#8-billing-database-diagram)
+      - [9. Recommendation Management Database Diagram](#9-recommendation-management-database-diagram)
+      - [Validación y trazabilidad del modelo](#validación-y-trazabilidad-del-modelo)
 - [Capítulo V: Product Implementation, Validation \& Deployment](#capítulo-v-product-implementation-validation--deployment)
   - [5.1. Software Configuration Management.](#51-software-configuration-management)
     - [5.1.1. Software Development Environment Configuration.](#511-software-development-environment-configuration)
@@ -2402,61 +2406,97 @@ La Landing Page emplea HTML, CSS y funciones JavaScript procedurales, sin clases
 
 ### 4.8.1. Database Diagrams
 
-En esta sección se presentan los diagramas de base de datos de cada Bounded Context, mostrando sus tablas, columnas, tipos de datos, claves primarias y foráneas, constraints y relaciones, con el fin de representar la estructura necesaria para la correcta persistencia de la información.
+Al cierre del Sprint 4, los diagramas de persistencia de JouleTracker se actualizan de acuerdo con las entidades JPA de la Backend API y las migraciones PostgreSQL V002–V010 versionadas en el repositorio Backend. La migración V001 corresponde al diseño histórico para MySQL y no se toma como esquema objetivo de PostgreSQL. Las vistas representan 18 tablas distribuidas en los contextos funcionales implementados, incluyendo las nuevas metas, umbrales, preferencias, suscripciones, recomendaciones y configuraciones del hogar.
 
-## 1. User Management Database Diagram
+**Convenciones y alcance.** PK: clave primaria; FK: clave foránea declarada; UQ: unicidad; NN: no nulo; IX: índice; CK: restricción CHECK. Las líneas continuas identifican relaciones declaradas mediante claves foráneas en JPA o SQL; las discontinuas, referencias lógicas mediante identificadores, sin FK comprobada en los archivos revisados. Los tipos temporales marcados con asterisco corresponden a una representación inferida del mapeo JPA, no a una consulta directa del catálogo. Las tablas externas aparecen abreviadas para mantener la legibilidad de cada vista. No se afirma que el esquema físico de Supabase coincida íntegramente con estas definiciones.
 
-El **User Management Database Diagram** representa la estructura de persistencia responsable de gestionar la información de los usuarios del sistema. Este bounded context permite almacenar los datos básicos de identificación, autenticación, rol y estado de cada usuario, manteniendo la información necesaria para controlar su acceso y participación dentro de la plataforma.
+#### 1. IAM and User Management Database Diagram
 
-Las entidades pertenecientes a este contexto se encuentran enfocadas exclusivamente en la gestión de usuarios y sus datos de acceso, evitando almacenar información propia de otros bounded contexts.
+Las entidades `UserEntity`, `RoleEntity`, `UserRoleEntity`, `EmailVerificationTokenEntity` y `PasswordResetTokenEntity` sustentan IAM y gestión de usuarios. La tabla de enlace establece la asociación entre usuarios y roles, con unicidad del par. V002 declara claves foráneas de los tokens y de la tabla de enlace con eliminación en cascada. Los identificadores se muestran conforme al modelo Java vigente, que utiliza `Long`; V002 define UUID para `users`, `roles` y `user_roles` y las referencias asociadas. Esta discrepancia debe contrastarse con el esquema desplegado antes de aplicar migraciones.
 
-![DB1](report/images/db-diagrams/db1.png)
+![IAM and User Management Database Diagram - Sprint 4](report/images/db-diagrams/Sprint4/DB-IAM.png)
 
+**Figura:** Modelo de persistencia de IAM and User Management al cierre del Sprint 4. Elaboración del equipo a partir del código fuente y migraciones. [Fuente editable](report/images/db-diagrams/Sprint4/DB-IAM.dot).
 
-## 2. Monitoring Space Database Diagram
+#### 2. Monitoring Space Database Diagram
 
-El **Monitoring Space Database Diagram** representa la estructura de persistencia utilizada para gestionar los espacios que serán monitoreados por la plataforma. Un espacio puede representar un hogar, negocio u otro establecimiento donde se realiza el seguimiento del consumo energético.
+`home_configurations` conserva la configuración por usuario (US-48), incluyendo tipo de inmueble, ocupantes, ubicación y tarifa. V007 define la clave primaria por usuario, valores por defecto y validaciones para tipo y cantidad de ocupantes. La tarifa se almacena como texto.
 
-Este bounded context permite almacenar la información de los espacios monitoreados, sus características generales y la relación de los usuarios con dichos espacios. La información relacionada directamente con dispositivos o mediciones pertenece a sus respectivos bounded contexts.
+![Monitoring Space Database Diagram - Sprint 4](report/images/db-diagrams/Sprint4/DB-Home.png)
 
+**Figura:** Modelo de persistencia de Monitoring Space al cierre del Sprint 4. Elaboración del equipo a partir del código fuente y migraciones. [Fuente editable](report/images/db-diagrams/Sprint4/DB-Home.dot).
 
-![DB2](report/images/db-diagrams/db2.png)
+#### 3. Device Management Database Diagram
 
-## 3. Device Management Database Diagram
+`devices`, `sensors` y `appliance_profiles` registran dispositivos, sensores y perfiles de electrodomésticos. Las asociaciones por identificador con dispositivo y perfil son referencias lógicas. V003 agrega el identificador de área de negocio y V008 declara su clave foránea con `ON DELETE SET NULL` (US-32). V008 también depura asociaciones inválidas, considerando la titularidad del área y del sensor.
 
-El **Device Management Database Diagram** representa la estructura de persistencia encargada de administrar los dispositivos IoT y sensores utilizados por la plataforma. Este contexto mantiene la información relacionada con el registro, configuración, estado y seguimiento de los dispositivos.
+![Device Management Database Diagram - Sprint 4](report/images/db-diagrams/Sprint4/DB-Devices.png)
 
-Las entidades de este bounded context permiten identificar los dispositivos y sensores disponibles, almacenar sus configuraciones y mantener un historial de sus estados. Las mediciones generadas por estos dispositivos pertenecen al bounded context de Energy Monitoring.
+**Figura:** Modelo de persistencia de Device Management al cierre del Sprint 4. Elaboración del equipo a partir del código fuente y migraciones. [Fuente editable](report/images/db-diagrams/Sprint4/DB-Devices.dot).
 
+#### 4. Energy Monitoring and Consumption Analysis Database Diagram
 
-![DB3](report/images/db-diagrams/db3.png)
+`energy_measurements` conserva las lecturas de potencia, energía, tensión, corriente, costo y fecha de medición. Los servicios de consumo construyen historiales, agregaciones y comparativas a partir de estas lecturas; no se identificaron tablas independientes de perfiles de consumo o análisis de patrones en las entidades JPA del Backend entregado.
 
-## 4. Energy Monitoring Database Diagram
+![Energy Monitoring and Consumption Analysis Database Diagram - Sprint 4](report/images/db-diagrams/Sprint4/DB-Energy.png)
 
-El **Energy Monitoring Database Diagram** representa la estructura de persistencia responsable de almacenar las mediciones obtenidas desde los dispositivos IoT. Este bounded context permite registrar los datos de consumo y las variables eléctricas asociadas a cada medición.
+**Figura:** Modelo de persistencia de Energy Monitoring and Consumption Analysis al cierre del Sprint 4. Elaboración del equipo a partir del código fuente y migraciones. [Fuente editable](report/images/db-diagrams/Sprint4/DB-Energy.dot).
 
-También contempla la organización de las mediciones en lotes y el control de su calidad o validación. Las referencias hacia dispositivos y sensores pertenecen conceptualmente al contexto de Device Management, por lo que no se establecen dependencias de base de datos que rompan la autonomía entre bounded contexts.
+#### 5. Alert Management Database Diagram
 
+`alerts` registra las alertas, su severidad, estado y lectura. Las tablas `notification_preferences` (V005, US-38) y `monthly_consumption_thresholds` (V006, US-26) almacenan las preferencias y el límite mensual por usuario. El umbral exige un valor positivo. Los canales se inicializan en falso; su almacenamiento no implica por sí mismo que exista un proveedor de envío de WhatsApp.
 
-![DB4](report/images/db-diagrams/db4.png)
+![Alert Management Database Diagram - Sprint 4](report/images/db-diagrams/Sprint4/DB-Alerts.png)
 
-## 5. Consumption Analysis Database Diagram
+**Figura:** Modelo de persistencia de Alert Management al cierre del Sprint 4. Elaboración del equipo a partir del código fuente y migraciones. [Fuente editable](report/images/db-diagrams/Sprint4/DB-Alerts.dot).
 
-El **Consumption Analysis Database Diagram** representa la estructura de persistencia utilizada para analizar la información de consumo previamente registrada. Este bounded context permite almacenar perfiles de consumo, análisis realizados sobre determinados periodos, patrones identificados y anomalías detectadas.
+#### 6. Monthly Goals Database Diagram
 
-Su responsabilidad se centra en transformar las mediciones recopiladas en información útil para comprender el comportamiento del consumo. Las referencias hacia los espacios monitoreados se manejan como referencias externas al bounded context correspondiente.
+`monthly_goals` (V009, US-28) almacena metas por usuario, año y mes, con controles de meta positiva y mes válido. El índice compuesto facilita las consultas por período. La prevención de metas duplicadas se implementa en `MonthlyGoalCommandServiceImpl` mediante una consulta de existencia; no se declara una restricción UNIQUE para ese conjunto en V009.
 
+![Monthly Goals Database Diagram - Sprint 4](report/images/db-diagrams/Sprint4/DB-Goals.png)
 
-![DB5](report/images/db-diagrams/db5.png)
+**Figura:** Modelo de persistencia de Monthly Goals al cierre del Sprint 4. Elaboración del equipo a partir del código fuente y migraciones. [Fuente editable](report/images/db-diagrams/Sprint4/DB-Goals.dot).
 
-## 6. Recommendation Management Database Diagram
+#### 7. Business Energy Management Database Diagram
 
-El **Recommendation Management Database Diagram** representa la estructura de persistencia responsable de gestionar las recomendaciones generadas a partir del análisis del consumo. Este bounded context permite registrar recomendaciones, su descripción, prioridad, ahorro estimado y estado de seguimiento.
+`business_areas` organiza zonas físicas del negocio. `business_area_notification_recipients` conserva los destinatarios compartidos de alertas críticas, con unicidad del par área-correo y eliminación en cascada (V004). No declara clave primaria explícita en V004. Los sensores se relacionan opcionalmente con un área, mediante la clave foránea de V008.
 
-Asimismo, permite almacenar las acciones asociadas a cada recomendación, facilitando el seguimiento de las medidas propuestas para mejorar el comportamiento del consumo. Las referencias hacia espacios monitoreados o resultados de análisis se mantienen como referencias externas, preservando la independencia del bounded context.
+![Business Energy Management Database Diagram - Sprint 4](report/images/db-diagrams/Sprint4/DB-Business.png)
 
+**Figura:** Modelo de persistencia de Business Energy Management al cierre del Sprint 4. Elaboración del equipo a partir del código fuente y migraciones. [Fuente editable](report/images/db-diagrams/Sprint4/DB-Business.dot).
 
-![DB6](report/images/db-diagrams/db6.png)
+#### 8. Billing Database Diagram
+
+`subscriptions` mantiene una suscripción por usuario (unicidad JPA), identificadores de Stripe y fechas del período. V010 permite un plan nulo y define los estados NONE, ACTIVE, PENDING_PAYMENT y CANCELED. La ausencia de un plan activo y la cancelación pueden representarse sin introducir registros de planes ficticios.
+
+![Billing Database Diagram - Sprint 4](report/images/db-diagrams/Sprint4/DB-Billing.png)
+
+**Figura:** Modelo de persistencia de Billing al cierre del Sprint 4. Elaboración del equipo a partir del código fuente y migraciones. [Fuente editable](report/images/db-diagrams/Sprint4/DB-Billing.dot).
+
+#### 9. Recommendation Management Database Diagram
+
+`recommendations` almacena recomendaciones persistidas con título, descripción, ahorro estimado, categoría, estado y fecha de creación. El servicio de consulta combina registros existentes con recomendaciones dinámicas generadas a partir de dispositivos; no se identificó una tabla separada para las recomendaciones generadas dinámicamente ni para acciones asociadas.
+
+![Recommendation Management Database Diagram - Sprint 4](report/images/db-diagrams/Sprint4/DB-Recommendations.png)
+
+**Figura:** Modelo de persistencia de Recommendation Management al cierre del Sprint 4. Elaboración del equipo a partir del código fuente y migraciones. [Fuente editable](report/images/db-diagrams/Sprint4/DB-Recommendations.dot).
+
+#### Validación y trazabilidad del modelo
+
+| Cambio | Evidencia versionada |
+|---|---|
+| IAM y gestión de usuarios | `UserEntity`, `RoleEntity`, `UserRoleEntity`, entidades de tokens y V002 |
+| Asociación sensor-área | `SensorPersistenceEntity`, V003 y V008 |
+| Destinatarios de alertas por área | `BusinessAreaPersistenceEntity`, V004 |
+| Preferencias de notificación | `NotificationPreferencesPersistenceEntity`, V005 |
+| Umbral de consumo mensual | `MonthlyConsumptionThresholdPersistenceEntity`, V006 |
+| Configuración persistente del hogar | `HomeConfigurationPersistenceEntity`, V007 |
+| Metas mensuales | `MonthlyGoalPersistenceEntity`, V009 |
+| Cancelación y estado sin suscripción | `SubscriptionEntity`, V010 |
+| Recomendaciones y lecturas | `RecommendationPersistenceEntity`, `EnergyMeasurementPersistenceEntity` |
+
+**Consideración técnica:** antes de ejecutar migraciones sobre una nueva instancia o validar el esquema desplegado, es necesario reconciliar los tipos de identificadores de V002 con el mapeo actual y comprobar las claves, índices y restricciones directamente en PostgreSQL. Esta actualización del informe no modifica la base de datos ni los archivos de migración.
 
 ---
 
