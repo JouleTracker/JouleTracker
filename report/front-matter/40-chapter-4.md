@@ -1103,4 +1103,3 @@ Las entidades `UserEntity`, `RoleEntity`, `UserRoleEntity`, `EmailVerificationTo
 | Recomendaciones y lecturas | `RecommendationPersistenceEntity`, `EnergyMeasurementPersistenceEntity` |
 
 **Consideración técnica:** antes de ejecutar migraciones sobre una nueva instancia o validar el esquema desplegado, es necesario reconciliar los tipos de identificadores de V002 con el mapeo actual y comprobar las claves, índices y restricciones directamente en PostgreSQL. Esta actualización del informe no modifica la base de datos ni los archivos de migración.
-
