@@ -2158,15 +2158,89 @@ Adicionalmente, esta vista mapea el flujo de los datos especificando los protoco
 
 ### 4.6.4. Software Architecture Components Diagrams
 
+Al cierre del Sprint 4 se actualizó la vista de componentes (nivel 3 del modelo C4) para representar la estructura de la Backend API, la Web Application y la Landing Page de JouleTracker. Los componentes se agrupan por responsabilidad funcional y se identifican mediante clases y servicios presentes en el código fuente. Las agrupaciones no implican servicios desplegados de forma independiente: los tres productos mantienen sus respectivos límites de contenedor.
 
-El Diagrama de Componentes (Nivel 3 del modelo C4) realiza un acercamiento exhaustivo y exclusivo al contenedor principal del sistema, la Backend API, para detallar sus bloques de construcción internos. En este nivel, se expone cómo el código de la aplicación se organiza lógicamente en componentes que encapsulan reglas de negocio, interfaces de entrada y adaptadores de salida, sirviendo como mapa directo para la implementación por parte del equipo de desarrollo.
+#### Backend API — Component Diagram
 
-Para la API de JouleTracker, el diagrama ilustra una arquitectura interna fuertemente influenciada por los principios de Domain-Driven Design (DDD). Primero, se identifican los componentes de entrada (REST Controllers y Listeners IoT) responsables de recibir las peticiones de las aplicaciones web y la telemetría de los sensores. Estos adaptadores delegan el procesamiento a los componentes de dominio centrales, los cuales materializan directamente en código los seis Bounded Contexts definidos en el diseño táctico.
+La API REST implementada con Java y Spring Boot organiza sus responsabilidades mediante módulos de dominio, servicios de aplicación, adaptadores de entrada y adaptadores de persistencia e integración. La entrada HTTP utiliza Spring MVC y Spring Security; la autorización y la autenticación de las rutas se aplican según la configuración de seguridad. La persistencia se realiza mediante Spring Data JPA sobre Supabase PostgreSQL. Stripe y Brevo se integran a través de adaptadores REST.
 
-Finalmente, la vista detalla los componentes de infraestructura de salida (Repositorios SQL y Clientes REST), que asumen la responsabilidad puramente técnica de persistir los agregados en la base de datos relacional y ejecutar las llamadas hacia los sistemas de terceros como Stripe y Brevo, manteniendo el núcleo del negocio aislado de los detalles de implementación externa.
+![Diagrama de componentes C4 de la Backend API al cierre del Sprint 4](report/images/Architecture-Diagrams/C4ComponentBackendSprint4.png)
 
-![component](report/images/Architecture-Diagrams/C4Component.png)
+*Figura. Vista de componentes de la Backend API. Las flechas grises representan el flujo de entrada HTTP y el acceso a persistencia; las azules destacan dependencias funcionales seleccionadas. Los componentes agrupan clases relacionadas, no unidades de despliegue independientes.*
 
+| Componente / módulo | Tecnología y elementos representativos | Responsabilidad |
+|---|---|---|
+| IAM | Spring Security, `AuthenticationController`, `IamContextFacade`, `JwtAuthenticationFilter` | Autenticación, verificación de correo, recuperación de contraseña y control de acceso. |
+| Users | Spring Boot, `UsersController`, `IamUserAccountAclAdapter` | Modificación del perfil, cambio de contraseña, desactivación y moderación de cuentas. |
+| Devices | Spring Boot, `DevicesController`, `SensorsController`, `DevicesContextFacade` | Registro y consulta de equipos, sensores y perfiles de electrodomésticos. |
+| Energy | Spring Boot, `TelemetryController`, `EnergyMeasurementCommandServiceImpl`, `EnergyContextFacade` | Ingesta de telemetría, agregación de lecturas, historial y comparativas de consumo. |
+| Alerts | Spring Boot, `AlertsController`, `MonthlyGoalsController`, `MonthlyConsumptionThresholdController`, `NotificationPreferencesController` | Alertas, metas mensuales, umbrales de consumo y preferencias de notificación. |
+| Business Energy | Spring Boot, `BusinessAreasController`, `BusinessEnergyContextFacade` | Organización de áreas de negocio MYPE y destinatarios de alertas críticas. |
+| Monitoring Space | Spring Boot, `HomeConfigurationController`, `HomeConfigurationService` | Configuración persistente del hogar, incluida la tarifa energética. |
+| Recommendations | Spring Boot, `RecommendationsController`, `DynamicRecommendationGeneratorService` | Gestión y generación de recomendaciones de ahorro energético. |
+| Billing | Spring Boot, `SubscriptionsController`, `CancelSubscriptionUseCaseImpl` | Checkout, consulta, confirmación y cancelación de suscripciones. |
+| Persistencia | Spring Data JPA, repositorios y entidades de persistencia de los módulos | Almacenamiento y recuperación de datos en PostgreSQL. |
+| Integración externa | `BrevoEmailService`, `BrevoRestClient`, `StripeRestCheckoutGateway` | Envío de correos transaccionales y comunicación con Stripe. |
+
+Las dependencias funcionales principales se detallan a continuación para complementar las relaciones visibles en el diagrama, sin representar cada importación o clase como un componente independiente.
+
+| Origen | Destino | Dependencia verificada |
+|---|---|---|
+| Users | IAM | `IamUserAccountAclAdapter` utiliza el repositorio de usuarios y el servicio de hash de contraseña de IAM. |
+| Devices | Business Energy | `SensorCommandServiceImpl` consulta `BusinessAreaRepository` al asociar sensores con áreas de negocio. |
+| Energy | Devices / Alerts | `EnergyMeasurementCommandServiceImpl` utiliza `DevicesContextFacade` y `AlertCommandService` para procesar la telemetría y evaluar alertas. |
+| Alerts | Energy | `MonthlyConsumptionThresholdService` consulta `EnergyContextFacade`; `MonthlyGoalQueryServiceImpl` utiliza `EnergyMeasurementRepository`. |
+| Alerts | IAM / Devices / Business Energy | `AlertCommandServiceImpl` utiliza las fachadas de IAM y Devices; `CriticalAlertNotificationService` consulta IAM y Business Energy, las preferencias de notificación y el servicio de correo. |
+| Business Energy | Devices / Energy | `BusinessAreaQueryServiceImpl` consulta telemetría y mediciones asociadas a los dispositivos de las áreas. |
+| Monitoring Space | IAM | `HomeConfigurationController` utiliza `IamContextFacade` y la identidad autenticada. |
+| Recommendations | Devices / Energy | `DynamicRecommendationGeneratorService` utiliza ambas fachadas para generar recomendaciones dinámicas. |
+| Billing | Stripe | `StripeRestCheckoutGateway` realiza las peticiones al servicio de pagos; `SubscriptionsController` recibe los webhooks. |
+
+#### Web Application — Component Diagram
+
+La aplicación web implementada con Angular y TypeScript organiza la interfaz por módulos funcionales. Las vistas consumen servicios de aplicación y adaptadores de API que gestionan el estado y la comunicación HTTP. El enrutamiento se configura en `app.routes.ts` y el acceso se controla mediante los guards de IAM, de administración y de segmento. El interceptor `iamInterceptor` se registra en `app.config.ts` para la comunicación con la Backend API. Los adaptadores que extienden `BaseApi` reutilizan su infraestructura común.
+
+![Diagrama de componentes C4 de la Web Application al cierre del Sprint 4](report/images/Architecture-Diagrams/C4ComponentFrontendSprint4.png)
+
+*Figura. Vista de componentes de la Web Application. Se agrupan vistas, stores y adaptadores HTTP según sus responsabilidades funcionales.*
+
+| Componente | Clases / elementos representativos | Responsabilidad |
+|---|---|---|
+| Navegación y acceso | `app.routes.ts`, `iamGuard`, `adminGuard`, `homeownerGuard`, `businessGuard` | Enrutamiento, navegación y control de acceso según el tipo de usuario. |
+| IAM y suscripciones | `IamStore`, `IamApi` | Sesión, registro, recuperación de contraseña y gestión de planes. |
+| Consumo y metas | `ConsumptionStore`, `ConsumptionApi`, `MonthlyGoalWidgetComponent` | Indicadores, gráficos de consumo y seguimiento de metas mensuales. |
+| Dispositivos | `DevicesStore`, `DevicesApi` | Registro, consulta y gestión de dispositivos. |
+| Sensores IoT | `SensorsStore`, `SensorsApi` | Monitoreo de sensores y su asociación con áreas. |
+| Áreas de negocio | `AreasStore`, `AreasApi` | Administración de áreas y destinatarios de alertas críticas. |
+| Alertas | `AlertsStore`, `AlertsApi` | Visualización, clasificación y marcado de alertas como leídas. |
+| Recomendaciones | `RecommendationsStore`, `RecommendationsApi` | Presentación de recomendaciones de ahorro energético. |
+| Reportes | `ReportsStore`, `ReportsApi` | Consulta del historial de consumo y exportación de reportes. |
+| Configuración | `ConfigurationViewComponent`, `HomeConfigurationApi`, `MonthlyConsumptionThresholdApi`, `NotificationPreferencesApi` | Configuración del hogar, umbrales y preferencias de notificación. |
+| Administración | `AdminDashboardComponent`, `AdminUsersComponent`, `AdminAlertsComponent`, `AdminRecommendationsComponent` | Moderación de usuarios y gestión administrativa de alertas y recomendaciones. |
+| Comunicación HTTP | `HttpClient`, `iamInterceptor`, `BaseApi` | Peticiones REST/JSON, autorización y soporte de comunicación compartida. |
+
+Los componentes de la Web Application se comunican con la Backend API mediante HTTPS y JSON en producción, utilizando JWT en las operaciones que requieren autenticación. La aplicación cliente no accede directamente a la base de datos. Las fuentes editables de los diagramas se mantienen junto con las imágenes en formato DOT.
+
+#### Landing Page — Component Diagram
+
+La Landing Page se implementa como un sitio estático mediante HTML5, CSS3 y JavaScript modular, publicado en GitHub Pages según la URL canónica declarada en `index.html`. Al cierre del Sprint 4, la presentación de beneficios, segmentos objetivo y planes se integra con el flujo de acceso y registro de la Web Application. La interacción se ejecuta en el navegador, sin requerir un framework de interfaz ni acceso directo a PostgreSQL.
+
+![Diagrama de componentes C4 de la Landing Page al cierre del Sprint 4](report/images/Architecture-Diagrams/C4ComponentLandingSprint4.png)
+
+*Figura. Vista de componentes de la Landing Page. Las flechas representan dependencias entre recursos, acceso al almacenamiento local y navegación o contenido embebido de sistemas externos.*
+
+| Componente | Tecnología y elementos representativos | Responsabilidad |
+|---|---|---|
+| Presentación y navegación hacia el producto | HTML5, `index.html` | Presentación de la propuesta de valor, beneficios, segmentos, planes y enlaces de acceso y registro. |
+| Interacción y navegación | JavaScript, `js/main.js` | Navegación responsive, pestañas por segmento, carrusel, preguntas frecuentes, animaciones y validación local del formulario de contacto. |
+| Páginas legales | HTML5, `terms.html`, `privacy.html` | Exposición de los términos del servicio y la política de privacidad. |
+| Interacción legal | JavaScript, `js/legal.js` | Selección de idioma y aplicación de traducciones en las páginas legales. |
+| Internacionalización | JavaScript, `js/i18n.js` | Diccionarios ES/EN y resolución de claves de traducción mediante `t()`. |
+| Diseño visual | CSS3, `css/styles.css` | Estilos comunes, distribución responsive y adaptación visual de la interfaz. |
+
+Los módulos `main.js` y `legal.js` importan los recursos de `i18n.js` y conservan la preferencia de idioma mediante la clave `jt-lang` de `localStorage`. Los enlaces de acceso, registro, segmento y plan dirigen al usuario a la Web Application desplegada en Render. Los videos About-the-Product y About-the-Team se incorporan mediante iframes de YouTube; Google Maps proporciona información de ubicación y direcciones. El formulario de contacto realiza validaciones y muestra una confirmación local de envío simulado, sin una integración de envío real implementada en esta versión. La Landing Page no realiza llamadas directas a la Backend API para estas operaciones.
+
+La fuente editable del diagrama se conserva en formato DOT junto a su imagen PNG.
 
 ## 4.7. Software Object-Oriented Design
 

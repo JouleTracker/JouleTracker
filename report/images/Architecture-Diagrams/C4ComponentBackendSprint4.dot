@@ -1,0 +1,33 @@
+digraph G {
+ graph [bgcolor="white", pad=0.25, nodesep=0.25, ranksep=0.55, splines=polyline, fontname="DejaVu Sans", fontsize=19, labelloc=t, labeljust=l, newrank=true];
+ node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=13, margin="0.13,0.10", penwidth=1.2, width=2.55];
+ edge [color="#536A7B", fontcolor="#384B5A", fontname="DejaVu Sans", fontsize=9, arrowsize=0.65];
+label="JouleTracker | C4 nivel 3 — Backend API (Sprint 4)";
+web [label=<<B>Web Application</B><BR/><FONT POINT-SIZE="10">[Angular]</FONT><BR/><FONT POINT-SIZE="10">Operaciones del usuario</FONT>>, fillcolor="#E7EBEF", color="#79838C"];iot [label=<<B>Sensores IoT</B><BR/><FONT POINT-SIZE="10">[Cliente externo]</FONT><BR/><FONT POINT-SIZE="10">Envía telemetría</FONT>>, fillcolor="#E7EBEF", color="#79838C"];db [label=<<B>Base de datos</B><BR/><FONT POINT-SIZE="10">[Supabase PostgreSQL]</FONT><BR/><FONT POINT-SIZE="10">Persistencia relacional</FONT>>, fillcolor="#E7EBEF", color="#79838C"];stripe [label=<<B>Stripe</B><BR/><FONT POINT-SIZE="10">[Sistema externo]</FONT><BR/><FONT POINT-SIZE="10">Checkout y webhooks</FONT>>, fillcolor="#E7EBEF", color="#79838C"];brevo [label=<<B>Brevo</B><BR/><FONT POINT-SIZE="10">[Sistema externo]</FONT><BR/><FONT POINT-SIZE="10">Correos transaccionales</FONT>>, fillcolor="#E7EBEF", color="#79838C"];subgraph cluster_api { label="Backend API [Spring Boot / Java]"; color="#8BA5B8"; style="rounded,dashed"; fontname="DejaVu Sans"; fontsize=15; margin=15;
+sec [label=<<B>Seguridad / entrada HTTP</B><BR/><FONT POINT-SIZE="10">[Spring Security / MVC]</FONT><BR/><FONT POINT-SIZE="10">JwtAuthenticationFilter<BR/>Control de acceso y enrutamiento REST</FONT>>, fillcolor="#DDECF8", color="#477CA7"];iam [label=<<B>IAM</B><BR/><FONT POINT-SIZE="10">[Spring / dominio]</FONT><BR/><FONT POINT-SIZE="10">AuthenticationController<BR/>Casos de autenticación y recuperación</FONT>>, fillcolor="#DDECF8", color="#477CA7"];users [label=<<B>Users</B><BR/><FONT POINT-SIZE="10">[Spring / dominio]</FONT><BR/><FONT POINT-SIZE="10">UsersController<BR/>Perfil, contraseña y moderación</FONT>>, fillcolor="#DDECF8", color="#477CA7"];billing [label=<<B>Billing</B><BR/><FONT POINT-SIZE="10">[Spring / dominio]</FONT><BR/><FONT POINT-SIZE="10">SubscriptionsController<BR/>Checkout, cancelación y estado</FONT>>, fillcolor="#DDECF8", color="#477CA7"];devices [label=<<B>Devices</B><BR/><FONT POINT-SIZE="10">[Spring / dominio]</FONT><BR/><FONT POINT-SIZE="10">DevicesController / SensorsController<BR/>Registro de equipos y sensores</FONT>>, fillcolor="#DDECF8", color="#477CA7"];energy [label=<<B>Energy</B><BR/><FONT POINT-SIZE="10">[Spring / dominio]</FONT><BR/><FONT POINT-SIZE="10">TelemetryController / EnergyContextFacade<BR/>Ingesta, agregación y consultas</FONT>>, fillcolor="#DDECF8", color="#477CA7"];alerts [label=<<B>Alerts</B><BR/><FONT POINT-SIZE="10">[Spring / dominio]</FONT><BR/><FONT POINT-SIZE="10">AlertsController / MonthlyGoalsController<BR/>Alertas, metas, umbrales y preferencias</FONT>>, fillcolor="#DDECF8", color="#477CA7"];business [label=<<B>Business Energy</B><BR/><FONT POINT-SIZE="10">[Spring / dominio]</FONT><BR/><FONT POINT-SIZE="10">BusinessAreasController<BR/>Áreas y destinatarios críticos</FONT>>, fillcolor="#DDECF8", color="#477CA7"];monitor [label=<<B>Monitoring Space</B><BR/><FONT POINT-SIZE="10">[Spring / dominio]</FONT><BR/><FONT POINT-SIZE="10">HomeConfigurationController<BR/>Configuración y tarifa del hogar</FONT>>, fillcolor="#DDECF8", color="#477CA7"];recs [label=<<B>Recommendations</B><BR/><FONT POINT-SIZE="10">[Spring / dominio]</FONT><BR/><FONT POINT-SIZE="10">RecommendationsController<BR/>Recomendaciones dinámicas</FONT>>, fillcolor="#DDECF8", color="#477CA7"];jpa [label=<<B>Adaptadores de persistencia</B><BR/><FONT POINT-SIZE="10">[Spring Data JPA]</FONT><BR/><FONT POINT-SIZE="10">Repositorios por módulo<BR/>Entidades y ensambladores</FONT>>, fillcolor="#DDECF8", color="#477CA7"];mail [label=<<B>Adaptador de correo</B><BR/><FONT POINT-SIZE="10">[Java / REST]</FONT><BR/><FONT POINT-SIZE="10">BrevoEmailService<BR/>BrevoRestClient</FONT>>, fillcolor="#DDECF8", color="#477CA7"];pay [label=<<B>Adaptador de pagos</B><BR/><FONT POINT-SIZE="10">[Java / REST]</FONT><BR/><FONT POINT-SIZE="10">StripeRestCheckoutGateway</FONT>>, fillcolor="#DDECF8", color="#477CA7"];
+ {rank=same; iam; users; billing;}
+ {rank=same; devices; energy; alerts;}
+ {rank=same; business; monitor; recs;}
+ {rank=same; mail; jpa; pay;}
+ iam -> devices -> business -> mail [style=invis,weight=12];
+ users -> energy -> monitor -> jpa [style=invis,weight=12];
+ billing -> alerts -> recs -> pay [style=invis,weight=12];
+ sec -> {iam users billing devices energy alerts business monitor recs} [color="#8599A9", arrowsize=0.55];
+ {iam billing devices energy alerts business monitor recs} -> jpa [color="#8A9CA8", arrowsize=0.55];
+ users -> iam [label="ACL",constraint=false,color="#376D94"];
+ devices -> business [label="Valida área",constraint=false,color="#376D94"];
+ energy -> alerts [label="Evalúa consumo",constraint=false,color="#376D94"];
+ recs -> energy [label="Consulta consumo",constraint=false,color="#376D94"];
+ alerts -> mail [label="Correo crítico",color="#376D94",constraint=false];
+ iam -> mail [label="Verificación / recuperación",color="#376D94",constraint=false];
+ billing -> pay [label="Checkout",color="#376D94",constraint=false];
+ }
+ {rank=same; web; iot;}
+ web -> sec [label="HTTPS / JSON"];
+ iot -> sec [label="Telemetría REST"];
+ {rank=same; brevo; db; stripe;}
+ mail -> brevo [label="HTTPS"];
+ jpa -> db [label="JDBC / SQL"];
+ pay -> stripe [label="HTTPS"];
+ stripe -> sec [label="Webhook HTTPS",constraint=false,style=dashed];
+}
