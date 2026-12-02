@@ -1,0 +1,83 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Angular – configuración | Sprint 4
+hide empty members
+class "ConfigurationViewComponent" as n0 {
+  - fb : FormBuilder
+  + iamStore : IamStore
+  - iamApi : IamApi
+  - homeApi : HomeConfigurationApi
+  - notificationsApi : NotificationPreferencesApi
+  - router : Router
+  - translate : TranslateService
+  + user
+  + currentPlan
+  + isBusiness
+  + currentPasswordControl()
+  + newPasswordControl()
+  + confirmPasswordControl()
+  + onEscapeKey() : void
+  + saveProfile() : void
+  + updatePassword() : void
+  + loadHome() : void
+  + saveHome() : void
+}
+interface "HomeConfiguration" as n1 {
+  + userId : number
+  + homeType : HomeType
+  + occupants : number
+  + location : string
+  + tariff : string
+  + configured : boolean
+}
+class "HomeConfigurationApi" as n2 {
+  - http : HttpClient
+  - endpoint
+  + getConfiguration() : Observable<HomeConfiguration>
+  + updateConfiguration(configuration: UpdateHomeConfiguration) : Observable<HomeConfiguration>
+}
+interface "NotificationPreferences" as n3 {
+  + userId : number
+  + emailEnabled : boolean
+  + whatsappEnabled : boolean
+}
+class "NotificationPreferencesApi" as n4 {
+  - http : HttpClient
+  - endpoint
+  + getPreferences() : Observable<NotificationPreferences>
+  + updatePreferences(preferences: UpdateNotificationPreferences) : Observable<NotificationPreferences>
+}
+interface "MonthlyConsumptionThreshold" as n5 {
+  + userId : number
+  + monthlyLimitKwh : number | null
+  + configured : boolean
+}
+class "MonthlyConsumptionThresholdApi" as n6 {
+  - http : HttpClient
+  - endpoint
+  + getThreshold() : Observable<MonthlyConsumptionThreshold>
+  + updateThreshold(threshold: UpdateMonthlyConsumptionThreshold) : Observable<MonthlyConsumptionThreshold>
+  + getStatus() : Observable<MonthlyConsumptionStatus>
+}
+class "MonthlyConsumptionThresholdComponent" as n7 {
+  - api : MonthlyConsumptionThresholdApi
+  - iamStore : IamStore
+  - destroyRef : DestroyRef
+  + loading
+  + saving
+  + loaded
+  + saved
+  + error : string | null
+  + status : MonthlyConsumptionStatus | null
+  + monthlyLimit
+  + ngOnInit() : void
+  + loadThreshold(preserveSuccess) : void
+  + saveThreshold() : void
+}
+n0 --> n2 : homeApi
+n0 --> n4 : notificationsApi
+n2 ..> n1 : getConfiguration()
+n4 ..> n3 : getPreferences()
+n6 ..> n5 : getThreshold()
+n7 --> n6 : api
+@enduml

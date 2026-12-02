@@ -1,0 +1,81 @@
+@startuml
+skinparam classAttributeIconSize 0
+title IAM – identidad y autenticación | Sprint 4
+hide empty members
+class "User" as n0 {
+  - id : UserId
+  - email : EmailAddress
+  - passwordHash : PasswordHash
+  - firstName : String
+  - lastName : String
+  - phone : String
+  - status : UserStatus
+  - emailVerified : boolean
+  - deactivatedAt : Instant
+  - roles : Set<Role>
+  + create(email: EmailAddress, passwordHash: PasswordHash, firstName: String, lastName: String, roles: Set<Role>) : User
+  + confirmEmail() : void
+  + assignId(id: UserId) : void
+  + updateProfile(firstName: String, lastName: String, phone: String) : void
+  + updatePassword(newPasswordHash: PasswordHash) : void
+  + deactivate(deactivatedAt: Instant) : void
+  + updateStatus(newStatus: UserStatus, timestamp: Instant) : void
+  + canAuthenticate() : boolean
+}
+enum "Role" as n1 {
+  + ROLE_USER : Role
+  + ROLE_BUSINESS : Role
+  + ROLE_ADMIN : Role
+}
+enum "UserStatus" as n2 {
+  + PENDING_VERIFICATION : UserStatus
+  + ACTIVE : UserStatus
+  + SUSPENDED : UserStatus
+  + BANNED : UserStatus
+  + INACTIVE : UserStatus
+}
+class "EmailAddress" as n3 {
+  - value : String
+  - EMAIL_PATTERN : Pattern
+  + of(value: String) : EmailAddress
+}
+class "PasswordHash" as n4 {
+  - value : String
+  + of(value: String) : PasswordHash
+}
+class "AuthenticationController" as n5 {
+  - signUpUseCase : SignUpUseCase
+  - signInUseCase : SignInUseCase
+  - verifyEmailUseCase : VerifyEmailUseCase
+  - resendVerificationUseCase : ResendVerificationUseCase
+  - forgotPasswordUseCase : ForgotPasswordUseCase
+  - resetPasswordUseCase : ResetPasswordUseCase
+  + signUp(request: SignUpRequest) : ResponseEntity<?>
+  + signIn(request: SignInRequest) : ResponseEntity<?>
+  + verifyEmail(token: String) : ResponseEntity<?>
+  + resendVerification(request: ResendVerificationRequest) : ResponseEntity<?>
+  + forgotPassword(request: ForgotPasswordRequest) : ResponseEntity<?>
+  + resetPassword(request: ResetPasswordRequest) : ResponseEntity<?>
+}
+interface "SignInUseCase" as n6 {
+  + handle(command: SignInCommand) : Result<AuthenticatedUserResult, ApplicationError>
+}
+interface "SignUpUseCase" as n7 {
+  + handle(command: SignUpCommand) : Result<UserResult, ApplicationError>
+}
+interface "UserRepository" as n8 {
+  + findById(id: UserId) : Optional<User>
+  + findAll() : List<User>
+  + findByEmail(email: EmailAddress) : Optional<User>
+  + existsByEmail(email: EmailAddress) : boolean
+  + save(user: User) : User
+}
+n0 --> n1 : roles [*]
+n0 --> n2 : status
+n0 --> n3 : email
+n0 --> n4 : passwordHash
+n5 --> n6 : signInUseCase
+n5 --> n7 : signUpUseCase
+n8 ..> n0 : findById()
+n8 ..> n3 : findByEmail()
+@enduml

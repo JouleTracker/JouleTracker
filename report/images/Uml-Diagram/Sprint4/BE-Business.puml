@@ -1,0 +1,93 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Business Energy – áreas de negocio | Sprint 4
+hide empty members
+class "BusinessArea" as n0 {
+  - EMAIL_PATTERN : Pattern
+  - RECIPIENT_DELIMITER_PATTERN : Pattern
+  - id : Long
+  - userId : Long
+  - name : String
+  - floor : String
+  - description : String
+  - icon : String
+  - notificationRecipients : Set<String>
+  + updateDetails(name: String, floor: String, description: String, icon: String) : void
+  + addNotificationRecipient(email: String) : void
+  + removeNotificationRecipient(email: String) : void
+  + replaceNotificationRecipients(emails: List<String>) : void
+  + getNotificationRecipients() : Set<String>
+  + hasNotificationRecipients() : boolean
+}
+class "BusinessAreaMetrics" as n1 {
+  - areaId : Long
+  - userId : Long
+  - name : String
+  - floor : String
+  - description : String
+  - icon : String
+  - deviceCount : int
+  - onlineDeviceCount : int
+  - currentPowerKw : double
+  - todayKwh : double
+}
+class "BusinessDashboardMetrics" as n2 {
+  - userId : Long
+  - period : String
+  - totalAreas : int
+  - totalPowerKw : double
+  - totalTodayKwh : double
+  - totalTodayCostSoles : double
+  - highestConsumptionAreaName : String
+  - areas : List<BusinessAreaMetrics>
+}
+interface "BusinessAreaRepository" as n3 {
+  + findAllByUserId(userId: Long) : List<BusinessArea>
+  + findById(id: Long) : Optional<BusinessArea>
+  + save(businessArea: BusinessArea) : BusinessArea
+  + existsByUserIdAndName(userId: Long, name: String) : boolean
+  + deleteById(id: Long) : void
+}
+class "BusinessAreaCommandServiceImpl" as n4 {
+  - businessAreaRepository : BusinessAreaRepository
+  - eventPublisher : ApplicationEventPublisher
+  + handle(command: CreateBusinessAreaCommand) : Result<BusinessArea, ApplicationError>
+  + handle(command: UpdateBusinessAreaCommand) : Result<BusinessArea, ApplicationError>
+  + handle(command: DeleteBusinessAreaCommand) : Result<Void, ApplicationError>
+}
+class "BusinessAreaQueryServiceImpl" as n5 {
+  - DEFAULT_TARIFF_PEN_PER_KWH : double
+  - businessAreaRepository : BusinessAreaRepository
+  - devicesContextFacade : DevicesContextFacade
+  - energyMeasurementRepository : EnergyMeasurementRepository
+  + handle(query: GetAllBusinessAreasQuery) : List<BusinessArea>
+  + handle(query: GetBusinessAreaByIdQuery) : Optional<BusinessArea>
+  + handle(query: GetBusinessDashboardMetricsQuery) : BusinessDashboardMetrics
+  + handle(query: GetBusinessAreaMetricsByIdQuery) : Optional<BusinessAreaMetrics>
+}
+class "BusinessAreasController" as n6 {
+  - businessAreaCommandService : BusinessAreaCommandService
+  - businessAreaQueryService : BusinessAreaQueryService
+  + createBusinessArea(resource: CreateBusinessAreaResource, userId: Long) : ResponseEntity<?>
+  + getBusinessAreas(userId: Long) : ResponseEntity<List<BusinessAreaResource>>
+  + getBusinessDashboardMetrics(userId: Long, period: String) : ResponseEntity<BusinessDashboardMetricsResource>
+  + getBusinessAreaMetricsById(id: Long, period: String) : ResponseEntity<BusinessAreaMetricsResource>
+  + getBusinessAreaById(id: Long) : ResponseEntity<BusinessAreaResource>
+  + updateBusinessArea(id: Long, userId: Long, resource: UpdateBusinessAreaResource) : ResponseEntity<?>
+  + deleteBusinessArea(id: Long, userId: Long) : ResponseEntity<?>
+}
+class "BusinessEnergyContextFacade" as n7 {
+  - businessAreaRepository : BusinessAreaRepository
+  + existsBusinessAreaForUser(businessAreaId: Long, userId: Long) : boolean
+  + fetchBusinessAreaNotificationSnapshot(businessAreaId: Long, userId: Long) : Optional<BusinessAreaNotificationSnapshot>
+}
+n2 --> n1 : areas [*]
+n3 ..> n0 : findAllByUserId()
+n4 ..> n0 : handle()
+n4 --> n3 : businessAreaRepository
+n5 ..> n0 : handle()
+n5 ..> n1 : handle()
+n5 ..> n2 : handle()
+n5 --> n3 : businessAreaRepository
+n7 --> n3 : businessAreaRepository
+@enduml

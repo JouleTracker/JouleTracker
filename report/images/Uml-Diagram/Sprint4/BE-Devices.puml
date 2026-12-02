@@ -1,0 +1,96 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Devices – dispositivos y sensores | Sprint 4
+hide empty members
+class "Device" as n0 {
+  - id : Long
+  - userId : Long
+  - name : String
+  - location : String
+  - category : String
+  - status : DeviceStatus
+  - currentPowerKw : Double
+  - powerLimitKw : Double
+  - maintenanceDueDate : String
+  - todayKwh : Double
+  + updateDetails(name: String, location: String, category: String, status: DeviceStatus, powerLimitKw: Double, maintenanceDueDate: String) : void
+  + updateTelemetry(powerKw: Double, todayKwh: Double, lastActivity: String) : void
+  + onDeleted() : void
+}
+class "Sensor" as n1 {
+  - id : Long
+  - userId : Long
+  - businessAreaId : Long
+  - name : String
+  - model : String
+  - serialNumber : SerialNumber
+  - status : SensorNetworkStatus
+  - currentPowerKw : Double
+  - todayKwh : Double
+  - assignedDeviceId : Long
+  + updateConfiguration(name: String, model: String, status: SensorNetworkStatus) : void
+  + assignBusinessArea(businessAreaId: Long) : void
+  + unassignBusinessArea() : void
+  + assignDevice(deviceId: Long, deviceName: String, deviceCategory: String) : void
+  + unassignDevice() : void
+  + assignApplianceProfile(profileId: Long, profileName: String, recommendedDailyKwh: Double) : void
+  + unassignApplianceProfile() : void
+  + recordTelemetry(powerKw: Double, addedKwh: Double, timestamp: String) : void
+}
+class "ApplianceProfile" as n2 {
+  - id : Long
+  - name : String
+  - recommendedDailyKwh : Double
+  - typicalPowerWatts : String
+  - icon : String
+  + ApplianceProfile(id: Long, name: String, recommendedDailyKwh: Double, typicalPowerWatts: String, icon: String)
+  + ApplianceProfile(name: String, recommendedDailyKwh: Double, typicalPowerWatts: String, icon: String)
+}
+enum "DeviceStatus" as n3 {
+  + ONLINE : DeviceStatus
+  + STANDBY : DeviceStatus
+  + OFF : DeviceStatus
+  - label : String
+}
+enum "SensorNetworkStatus" as n4 {
+  + ONLINE : SensorNetworkStatus
+  + OFFLINE : SensorNetworkStatus
+  - label : String
+}
+class "SerialNumber" as n5 {
+  - value : String
+  + SerialNumber(value: String)
+}
+interface "DeviceRepository" as n6 {
+  + findById(id: Long) : Optional<Device>
+  + findAllByUserId(userId: Long) : List<Device>
+  + findAll() : List<Device>
+  + save(device: Device) : Device
+  + deleteById(id: Long) : void
+  + existsByUserIdAndName(userId: Long, name: String) : boolean
+}
+interface "SensorRepository" as n7 {
+  + findById(id: Long) : Optional<Sensor>
+  + findBySerialNumber(serialNumber: SerialNumber) : Optional<Sensor>
+  + findAllByUserId(userId: Long) : List<Sensor>
+  + findAll() : List<Sensor>
+  + findByAssignedDeviceId(deviceId: Long) : List<Sensor>
+  + save(sensor: Sensor) : Sensor
+  + deleteById(id: Long) : void
+  + existsBySerialNumber(serialNumber: SerialNumber) : boolean
+}
+interface "ApplianceProfileRepository" as n8 {
+  + findById(id: Long) : Optional<ApplianceProfile>
+  + findByName(name: String) : Optional<ApplianceProfile>
+  + findAll() : List<ApplianceProfile>
+  + save(profile: ApplianceProfile) : ApplianceProfile
+  + count() : long
+}
+n0 --> n3 : status
+n1 --> n4 : status
+n1 --> n5 : serialNumber
+n6 ..> n0 : findById()
+n7 ..> n1 : findById()
+n7 ..> n5 : findBySerialNumber()
+n8 ..> n2 : findById()
+@enduml

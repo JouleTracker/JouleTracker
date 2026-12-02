@@ -1,0 +1,48 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Monitoring Space – configuración del hogar | Sprint 4
+hide empty members
+class "HomeConfiguration" as n0 {
+  - VALID_HOME_TYPES : Set<String>
+  - userId : Long
+  - homeType : String
+  - occupants : Integer
+  - location : String
+  - tariff : String
+  + updateConfiguration(homeType: String, occupants: Integer, location: String, tariff: String) : void
+}
+class "HomeConfigurationService" as n1 {
+  - homeRepository : HomeConfigurationRepository
+  + getConfiguration(userId: Long) : Optional<HomeConfiguration>
+  + updateConfiguration(userId: Long, homeType: String, occupants: Integer, location: String, tariff: String) : HomeConfiguration
+}
+interface "HomeConfigurationRepository" as n2 {
+  + findByUserId(userId: Long) : Optional<HomeConfiguration>
+  + save(configuration: HomeConfiguration) : HomeConfiguration
+}
+class "HomeConfigurationRepositoryImpl" as n3 {
+  - persistenceRepository : HomeConfigurationPersistenceRepository
+  + findByUserId(userId: Long) : Optional<HomeConfiguration>
+  + save(configuration: HomeConfiguration) : HomeConfiguration
+}
+class "HomeConfigurationPersistenceEntity" as n4 {
+  - userId : Long
+  - homeType : String
+  - occupants : Integer
+  - location : String
+  - tariff : String
+  + HomeConfigurationPersistenceEntity()
+}
+class "HomeConfigurationController" as n5 {
+  - homeService : HomeConfigurationService
+  - iamContextFacade : IamContextFacade
+  + getHomeConfiguration() : ResponseEntity<HomeConfigurationResource>
+  + updateHomeConfiguration(resource: UpdateHomeConfigurationResource) : ResponseEntity<HomeConfigurationResource>
+}
+n1 ..> n0 : getConfiguration()
+n1 --> n2 : homeRepository
+n2 ..> n0 : findByUserId()
+n3 ..> n0 : findByUserId()
+n3 ..|> n2 : implementa
+n5 --> n1 : homeService
+@enduml

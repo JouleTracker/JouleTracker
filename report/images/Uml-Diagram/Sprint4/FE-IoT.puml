@@ -1,0 +1,128 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Angular – sensores | Sprint 4
+hide empty members
+class "Sensor" as n0 {
+  + id : number
+  + name : string
+  + model : string
+  + serialNumber : string
+  + status : SensorNetworkStatus
+  + currentPowerKw : number
+  + todayKwh : number
+  + businessAreaId : number | null
+  + assignedDeviceId : number | null
+  + assignedDeviceName : string | null
+  + isAssigned() : boolean
+  + isOverRecommendedLimit() : boolean
+  + todayCostSoles() : number
+  + formattedCurrentPower() : string
+}
+class "SensorSummary" as n1 {
+  + id : number
+  + totalSensors : number
+  + activeSensors : number
+  + monitoredDevicesCount : number
+  + unassignedSensorsCount : number
+  + totalMonitoredPowerKw : number
+  + totalEnergyTodayKwh : number
+  + constructor(props: SensorSummaryProps)
+}
+class "ApplianceProfile" as n2 {
+  + id : number
+  + name : string
+  + recommendedDailyKwh : number
+  + typicalPowerWatts : string
+  + icon : string
+  + constructor(props: ApplianceProfileProps)
+}
+class "SensorsApi" as n3 {
+  - sensorAssembler
+  - profileAssembler
+  - summaryAssembler
+  - http : HttpClient
+  - iamStore : IamStore
+  + getSensors() : Observable<Sensor[]>
+  + getSensorById(id: number) : Observable<Sensor>
+  + createSensor(sensor: Partial<SensorResource>) : Observable<Sensor>
+  + updateSensor(id: number, partialSensor: Partial<SensorResource>) : Observable<Sensor>
+  + getApplianceProfiles() : Observable<ApplianceProfile[]>
+  + getSensorSummary() : Observable<SensorSummary | null>
+  + deleteSensor(id: number) : Observable<void>
+}
+class "SensorsStore" as n4 {
+  - sensorsSignal : Sensor[]
+  + sensors
+  - profilesSignal : ApplianceProfile[]
+  + profiles
+  - summarySignal : SensorSummary | null
+  + summary
+  - searchTermSignal : string
+  + searchTerm
+  - selectedFilterSignal : string
+  + selectedFilter
+  + loadAll() : void
+  + setSearchTerm(term: string) : void
+  + selectFilter(filter: string) : void
+  + setSort(sort: string) : void
+  + getSensorById(id: number) : Sensor | undefined
+  + createSensor(newSensor: Partial<SensorResource>) : Observable<Sensor>
+  + updateSensor(id: number, changes: Partial<SensorResource>) : Observable<Sensor>
+  + unlinkSensor(id: number) : Observable<Sensor>
+}
+class "SensorAssembler" as n5 {
+  + toEntity(resource: SensorResource) : Sensor
+  + toEntities(resources: SensorResource[]) : Sensor[]
+}
+class "SensorsViewComponent" as n6 {
+  - router : Router
+  + store : SensorsStore
+  - iamStore : IamStore
+  - translate : TranslateService
+  + canAccessSensors
+  + sensorLimit
+  + canAddSensor
+  + sensorLimitLabel
+  + filters : string[]
+  - filterKeyMap : Record<string, string>
+  + getFilterKey(filter: string) : string
+  + getCategoryKey(cat: string) : string
+  + getStatusKey(status: string) : string
+  + onSearch(term: string) : void
+  + selectFilter(filter: string) : void
+  + onSortChange(sort: string) : void
+  + addSensor() : void
+  + editSensor(id: number) : void
+}
+class "SensorFormComponent" as n7 {
+  - fb : FormBuilder
+  - route : ActivatedRoute
+  - router : Router
+  + store : SensorsStore
+  - api : SensorsApi
+  - areasApi : AreasApi
+  - iamStore : IamStore
+  + isBusiness
+  + areas : Area[]
+  + loadingAreas
+  + ngOnInit() : void
+  + loadBusinessAreas() : void
+  + onDeviceChange() : void
+  + onSubmit() : void
+  + onCancel() : void
+}
+n3 ..> n0 : getSensors()
+n3 ..> n1 : getSensorSummary()
+n3 ..> n2 : getApplianceProfiles()
+n4 --> n0 : sensorsSignal [*]
+n4 --> n1 : summarySignal
+n4 --> n2 : profilesSignal [*]
+n4 ..> n3 : constructor()
+n5 ..> n0 : toEntity()
+n6 --> n0 : selectedSensor
+n6 --> n4 : store
+n7 --> n0 : sensor
+n7 --> n2 : selectedProfile
+n7 --> n3 : api
+n7 --> n4 : store
+@enduml

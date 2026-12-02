@@ -1,0 +1,74 @@
+@startuml
+skinparam classAttributeIconSize 0
+title IAM – recuperación y verificación | Sprint 4
+hide empty members
+class "PasswordResetToken" as n0 {
+  - id : Long
+  - token : String
+  - userId : UserId
+  - expiresAt : Instant
+  - usedAt : Instant
+  + create(userId: UserId, token: String, validityDuration: Duration) : PasswordResetToken
+  + isExpired() : boolean
+  + isUsed() : boolean
+  + isValid() : boolean
+  + markAsUsed() : void
+  + getStatus() : PasswordResetTokenStatus
+  + getId() : Long
+  + assignId(id: Long) : void
+}
+class "EmailVerificationToken" as n1 {
+  - id : Long
+  - token : String
+  - userId : UserId
+  - expiresAt : Instant
+  - usedAt : Instant
+  + create(userId: UserId, token: String, validityDuration: Duration) : EmailVerificationToken
+  + isExpired() : boolean
+  + isUsed() : boolean
+  + isValid() : boolean
+  + markAsUsed() : void
+  + getStatus() : VerificationTokenStatus
+  + getId() : Long
+  + assignId(id: Long) : void
+}
+enum "PasswordResetTokenStatus" as n2 {
+  + PENDING : PasswordResetTokenStatus
+  + USED : PasswordResetTokenStatus
+  + EXPIRED : PasswordResetTokenStatus
+}
+enum "VerificationTokenStatus" as n3 {
+  + PENDING : VerificationTokenStatus
+  + USED : VerificationTokenStatus
+  + EXPIRED : VerificationTokenStatus
+}
+interface "ForgotPasswordUseCase" as n4 {
+  + handle(command: ForgotPasswordCommand) : Result<String, ApplicationError>
+}
+interface "ResetPasswordUseCase" as n5 {
+  + handle(command: ResetPasswordCommand) : Result<String, ApplicationError>
+}
+interface "VerifyEmailUseCase" as n6 {
+  + handle(command: VerifyEmailCommand) : Result<UserResult, ApplicationError>
+}
+interface "EmailService" as n7 {
+  + sendVerificationEmail(recipient: EmailAddress, recipientName: String, verificationToken: String) : void
+  + sendPasswordResetEmail(recipient: EmailAddress, recipientName: String, resetToken: String) : void
+  + sendPasswordResetEmail(recipient: EmailAddress, recipientName: String, resetToken: String, locale: Locale) : void
+  + sendCriticalAlertEmail(recipient: EmailAddress, recipientName: String, alertTitle: String, alertDescription: String, sensorName: String, businessAreaName: String) : void
+}
+interface "PasswordResetTokenRepository" as n8 {
+  + findByToken(token: String) : Optional<PasswordResetToken>
+  + save(token: PasswordResetToken) : PasswordResetToken
+  + deleteByUserId(userId: UserId) : void
+}
+interface "EmailVerificationTokenRepository" as n9 {
+  + findByToken(token: String) : Optional<EmailVerificationToken>
+  + save(token: EmailVerificationToken) : EmailVerificationToken
+  + deleteByUserId(userId: UserId) : void
+}
+n0 ..> n2 : getStatus()
+n1 ..> n3 : getStatus()
+n8 ..> n0 : findByToken()
+n9 ..> n1 : findByToken()
+@enduml

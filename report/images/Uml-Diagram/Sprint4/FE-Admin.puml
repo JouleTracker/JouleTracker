@@ -1,0 +1,98 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Angular – administración | Sprint 4
+hide empty members
+class "AdminUsersComponent" as n0 {
+  - iamApi : IamApi
+  - iamStore : IamStore
+  - translate : TranslateService
+  + availableStatuses : readonly UserStatus[]
+  + users : User[]
+  + toastMsg : string | null
+  + toastIsError
+  + updatingUserIds
+  + ngOnInit() : void
+  + isCurrentAdmin(user: User) : boolean
+  + getUserStatus(user: User) : UserStatus
+  + getStatusTranslationKey(status: UserStatus) : string
+  + toggleBan(user: User) : void
+  + updateUserStatus(user: User, targetStatus: UserStatus) : void
+}
+class "AdminAlertsComponent" as n1 {
+  - http : HttpClient
+  - iamApi : IamApi
+  - translate : TranslateService
+  - baseUrl
+  + users : User[]
+  + toastMsg : string | null
+  + toastIsError
+  + form
+  + ngOnInit() : void
+  + submit() : void
+}
+class "AdminRecommendationsComponent" as n2 {
+  - http : HttpClient
+  - iamApi : IamApi
+  - translate : TranslateService
+  - baseUrl
+  + users : User[]
+  + toastMsg : string | null
+  + toastIsError
+  + form
+  + ngOnInit() : void
+  + submit() : void
+}
+class "AdminDashboardComponent" as n3 {
+  - http : HttpClient
+  - route : ActivatedRoute
+  - iamApi : IamApi
+  - iamStore : IamStore
+  - translate : TranslateService
+  - baseUrl
+  + availableStatuses : readonly UserStatus[]
+  + users : User[]
+  + clientUsers : User[]
+  + selectedTab : 'users' | 'alert' | 'recommendation'
+  + ngOnInit() : void
+  + loadUsers() : void
+  + isCurrentAdmin(user: User) : boolean
+  + getUserStatus(user: User) : UserStatus
+  + getStatusTranslationKey(status: UserStatus) : string
+  + toggleBan(user: User) : void
+  + updateUserStatus(user: User, targetStatus: UserStatus) : void
+  + submitAlert() : void
+}
+class "IamApi" as n4 {
+  - http : HttpClient
+  - baseUrl
+  + signIn(request: SignInRequest) : Observable<SignInResponse>
+  + signUp(request: SignUpRequest) : Observable<SignUpResponse>
+  + verifyEmail(token: string) : Observable<User>
+  + resendVerification(email: string) : Observable<MessageResponse>
+  + forgotPassword(email: string) : Observable<MessageResponse>
+  + resetPassword(token: string, newPassword: string) : Observable<MessageResponse>
+  + changePassword(userId: number, currentPassword: string, newPassword: string) : Observable<void>
+  + deactivateAccount(userId: number) : Observable<void>
+}
+interface "User" as n5 {
+  + id : number
+  + name : string
+  + firstName : string
+  + lastName : string
+  + email : string
+  + role : UserRole | string
+  + token : string
+  + verified : boolean
+  + status : UserStatus
+  + banned : boolean
+}
+n0 --> n4 : iamApi
+n0 --> n5 : users [*]
+n1 --> n4 : iamApi
+n1 --> n5 : users [*]
+n2 --> n4 : iamApi
+n2 --> n5 : users [*]
+n3 --> n4 : iamApi
+n3 --> n5 : users, clientUsers [*]
+n4 ..> n5 : verifyEmail()
+@enduml

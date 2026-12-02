@@ -1,0 +1,119 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Angular – IAM y suscripciones | Sprint 4
+hide empty members
+interface "User" as n0 {
+  + id : number
+  + name : string
+  + firstName : string
+  + lastName : string
+  + email : string
+  + role : UserRole | string
+  + token : string
+  + verified : boolean
+  + status : UserStatus
+  + banned : boolean
+}
+class "IamApi" as n1 {
+  - http : HttpClient
+  - baseUrl
+  + signIn(request: SignInRequest) : Observable<SignInResponse>
+  + signUp(request: SignUpRequest) : Observable<SignUpResponse>
+  + verifyEmail(token: string) : Observable<User>
+  + resendVerification(email: string) : Observable<MessageResponse>
+  + forgotPassword(email: string) : Observable<MessageResponse>
+  + resetPassword(token: string, newPassword: string) : Observable<MessageResponse>
+  + changePassword(userId: number, currentPassword: string, newPassword: string) : Observable<void>
+  + deactivateAccount(userId: number) : Observable<void>
+}
+class "IamStore" as n2 {
+  - iamApi : IamApi
+  - router : Router
+  - storageKey
+  - _currentUser : User | null
+  + currentUser
+  + isSignedIn
+  + isAuthenticated
+  + isAdmin
+  + isBusiness
+  + isHomeowner
+  + signIn(command: SignInCommand) : Observable<unknown>
+  + signUp(command: SignUpCommand) : Observable<unknown>
+  + deactivateCurrentAccount() : Observable<void>
+  + signOut() : void
+  + startPlanCheckout(plan: SubscriptionPlan) : Observable<CheckoutSessionResponse>
+  + confirmPlanCheckout(sessionId: string) : Observable<SubscriptionResource>
+  + cancelPlanSubscription() : Observable<SubscriptionResource>
+  + updatePlan(newPlan: SubscriptionPlan) : void
+}
+class "SignInFormComponent" as n3 {
+  - fb : FormBuilder
+  - iamStore : IamStore
+  - route : ActivatedRoute
+  - translate : TranslateService
+  + errorMessage : string | null
+  + infoBannerKey : string | null
+  + showResendLink : boolean
+  + isLoading : boolean
+  + showPassword : boolean
+  + loginForm
+  + ngOnInit() : void
+  + currentEmailQuery() : Record<string, string>
+  + togglePasswordVisibility() : void
+  + onSubmit() : void
+}
+class "SignUpFormComponent" as n4 {
+  - fb : FormBuilder
+  - iamStore : IamStore
+  - router : Router
+  - route : ActivatedRoute
+  - translate : TranslateService
+  + errorMessage : string | null
+  + isLoading : boolean
+  + showPassword : boolean
+  + showConfirmPassword : boolean
+  + registerForm
+  + ngOnInit() : void
+  + togglePasswordVisibility() : void
+  + toggleConfirmPasswordVisibility() : void
+  + nameControl()
+  + emailControl()
+  + passwordControl()
+  + confirmPasswordControl()
+  + acceptTermsControl()
+}
+interface "SubscriptionResource" as n5 {
+  + userId : number
+  + plan : SubscriptionPlan | string | null
+  + planCode : string | null
+  + status : string
+  + currentPeriodStart : string | null
+  + currentPeriodEnd : string | null
+}
+class "HomeViewComponent" as n6 {
+  + iamStore : IamStore
+  - route : ActivatedRoute
+  - router : Router
+  - translate : TranslateService
+  + processingPlan : SubscriptionPlan | null
+  + verifyingCheckout : boolean
+  + checkoutMessage : string | null
+  + checkoutError : string | null
+  + showCancelPlanModal : boolean
+  + cancellingPlan : boolean
+  + ngOnInit() : void
+  + isCurrentPlan(planId: SubscriptionPlan) : boolean
+  + onSelectPlan(planId: SubscriptionPlan) : void
+  + openCancelPlanModal() : void
+  + closeCancelPlanModal() : void
+  + confirmCancelPlan() : void
+}
+n1 ..> n0 : verifyEmail()
+n1 ..> n5 : getCurrentSubscription()
+n2 --> n0 : _currentUser
+n2 --> n1 : iamApi
+n2 ..> n5 : confirmPlanCheckout()
+n3 --> n2 : iamStore
+n4 --> n2 : iamStore
+n6 --> n2 : iamStore
+@enduml

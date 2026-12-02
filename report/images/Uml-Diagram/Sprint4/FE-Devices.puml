@@ -1,0 +1,120 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Angular – dispositivos | Sprint 4
+hide empty members
+class "Device" as n0 {
+  + id : number
+  + name : string
+  + location : string
+  + category : string
+  + status : DeviceStatus
+  + currentPowerKw : number
+  + powerLimitKw : number
+  + maintenanceDueDate : string
+  + todayKwh : number
+  + lastActivity : string
+  + todayCostSoles() : number
+  + formattedCurrentPower() : string
+}
+class "DeviceSummary" as n1 {
+  + id : number
+  + connectedDevices : number
+  + waitingDevices : number
+  + totalPowerKw : number
+  + powerDiffVsYesterday : number
+  + powerDiffVsYesterdayLabel : string
+  + costDiffVsMonth : number
+  + costDiffVsMonthLabel : string
+  + savedKwhMonthly : number
+  - _estimatedCostSoles : number
+  + estimatedCostSoles() : number
+  + co2AvoidedKg() : number
+  + treeEquivalence() : string
+}
+class "DevicesApi" as n2 {
+  - deviceAssembler
+  - summaryAssembler
+  - http : HttpClient
+  - iamStore : IamStore
+  + getDevices() : Observable<Device[]>
+  + getDeviceById(id: number) : Observable<Device>
+  + createDevice(device: Partial<DeviceResource>) : Observable<Device>
+  + updateDevice(id: number, partialDevice: Partial<DeviceResource>) : Observable<Device>
+  + getDeviceSummary() : Observable<DeviceSummary | null>
+  + deleteDevice(id: number) : Observable<void>
+}
+class "DevicesStore" as n3 {
+  - devicesSignal : Device[]
+  + devices
+  - summarySignal : DeviceSummary | null
+  + summary
+  - searchTermSignal : string
+  + searchTerm
+  - selectedCategorySignal : string
+  + selectedCategory
+  - selectedSortSignal : string
+  + selectedSort
+  + loadAll() : void
+  + setSearchTerm(term: string) : void
+  + selectCategory(category: string) : void
+  + setSort(sort: string) : void
+  + getDeviceById(id: number) : Device | undefined
+  + createDevice(newDevice: Partial<DeviceResource>) : Observable<Device>
+  + updateDevice(id: number, changes: Partial<DeviceResource>) : Observable<Device>
+  + deleteDevice(id: number) : Observable<void>
+}
+class "DeviceAssembler" as n4 {
+  + toEntity(resource: DeviceResource) : Device
+  + toEntities(resources: DeviceResource[]) : Device[]
+}
+class "DevicesViewComponent" as n5 {
+  - router : Router
+  + store : DevicesStore
+  + sensorsStore : SensorsStore
+  + iamStore : IamStore
+  - translate : TranslateService
+  + deviceLimit
+  + deviceCount
+  + canAddDevice
+  - categoryKeyMap : Record<string, string>
+  + selectedDevice : Device | null
+  + deviceLimitLabel() : string
+  + getCategoryKey(cat: string) : string
+  + getStatusKey(status: string) : string
+  + categories() : string[]
+  + addDevice() : void
+  + getSensorForDevice(deviceId: number) : Sensor | undefined
+  + getDeviceIcon(device: Device) : DeviceIconOption
+  + hasNoReading(deviceId: number) : boolean
+}
+class "DeviceFormComponent" as n6 {
+  - fb : FormBuilder
+  - route : ActivatedRoute
+  - router : Router
+  + store : DevicesStore
+  - api : DevicesApi
+  + sensorsStore : SensorsStore
+  + areasStore : AreasStore
+  - translate : TranslateService
+  - categoryKeyMap : Record<string, string>
+  + categories : string[]
+  + getCategoryKey(cat: string) : string
+  + getStatusKey(status: string) : string
+  + ngOnInit() : void
+  + selectIcon(iconId: string) : void
+  + selectedIconOption() : DeviceIconOption
+  + onSubmit() : void
+  + onCancel() : void
+}
+n2 ..> n0 : getDevices()
+n2 ..> n1 : getDeviceSummary()
+n3 --> n0 : devicesSignal [*]
+n3 --> n1 : summarySignal
+n3 ..> n2 : constructor()
+n4 ..> n0 : toEntity()
+n5 --> n0 : selectedDevice
+n5 --> n3 : store
+n6 --> n0 : device
+n6 --> n2 : api
+n6 --> n3 : store
+@enduml

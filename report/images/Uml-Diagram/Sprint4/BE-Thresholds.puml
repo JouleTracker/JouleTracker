@@ -1,0 +1,75 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Alerts – umbrales y preferencias | Sprint 4
+hide empty members
+class "MonthlyConsumptionThreshold" as n0 {
+  - userId : Long
+  - monthlyLimitKwh : BigDecimal
+  + updateMonthlyLimit(monthlyLimitKwh: BigDecimal) : void
+  + isThresholdReached(currentConsumptionKwh: BigDecimal) : boolean
+  + calculateConsumptionPercentage(currentConsumptionKwh: BigDecimal) : BigDecimal
+}
+class "MonthlyConsumptionThresholdService" as n1 {
+  - thresholdRepository : MonthlyConsumptionThresholdRepository
+  - energyContextFacade : EnergyContextFacade
+  + getThreshold(userId: Long) : Optional<MonthlyConsumptionThreshold>
+  + updateThreshold(userId: Long, monthlyLimitKwh: BigDecimal) : MonthlyConsumptionThreshold
+  + isThresholdReached(userId: Long, currentConsumptionKwh: BigDecimal) : boolean
+  + calculateConsumptionPercentage(userId: Long, currentConsumptionKwh: BigDecimal) : Optional<BigDecimal>
+  + getConsumptionStatus(userId: Long) : MonthlyConsumptionStatus
+  + getConsumptionStatus(userId: Long, reference: LocalDateTime) : MonthlyConsumptionStatus
+}
+interface "MonthlyConsumptionThresholdRepository" as n2 {
+  + findByUserId(userId: Long) : Optional<MonthlyConsumptionThreshold>
+  + save(threshold: MonthlyConsumptionThreshold) : MonthlyConsumptionThreshold
+}
+class "MonthlyConsumptionThresholdController" as n3 {
+  - thresholdService : MonthlyConsumptionThresholdService
+  - iamContextFacade : IamContextFacade
+  + getThreshold() : ResponseEntity<MonthlyConsumptionThresholdResource>
+  + updateThreshold(resource: UpdateMonthlyConsumptionThresholdResource) : ResponseEntity<MonthlyConsumptionThresholdResource>
+  + getConsumptionStatus() : ResponseEntity<MonthlyConsumptionStatus>
+}
+class "NotificationPreferences" as n4 {
+  - userId : Long
+  - emailEnabled : boolean
+  - whatsappEnabled : boolean
+  + updatePreferences(emailEnabled: boolean, whatsappEnabled: boolean) : void
+  + enableEmail() : void
+  + disableEmail() : void
+  + enableWhatsapp() : void
+  + disableWhatsapp() : void
+  + hasEnabledChannels() : boolean
+}
+class "NotificationPreferencesService" as n5 {
+  - preferencesRepository : NotificationPreferencesRepository
+  + getPreferences(userId: Long) : NotificationPreferences
+  + updatePreferences(userId: Long, emailEnabled: boolean, whatsappEnabled: boolean) : NotificationPreferences
+  + isEmailEnabled(userId: Long) : boolean
+  + isWhatsappEnabled(userId: Long) : boolean
+}
+interface "NotificationPreferencesRepository" as n6 {
+  + findByUserId(userId: Long) : Optional<NotificationPreferences>
+  + save(preferences: NotificationPreferences) : NotificationPreferences
+}
+class "NotificationPreferencesController" as n7 {
+  - preferencesService : NotificationPreferencesService
+  - iamContextFacade : IamContextFacade
+  + getPreferences() : ResponseEntity<NotificationPreferencesResource>
+  + updatePreferences(resource: UpdateNotificationPreferencesResource) : ResponseEntity<NotificationPreferencesResource>
+}
+class "MonthlyConsumptionAlertService" as n8 {
+  - thresholdService : MonthlyConsumptionThresholdService
+  - alertRepository : AlertRepository
+  + evaluateMonthlyConsumption(userId: Long) : Optional<Alert>
+}
+n1 ..> n0 : getThreshold()
+n1 --> n2 : thresholdRepository
+n2 ..> n0 : findByUserId()
+n3 --> n1 : thresholdService
+n5 ..> n4 : getPreferences()
+n5 --> n6 : preferencesRepository
+n6 ..> n4 : findByUserId()
+n7 --> n5 : preferencesService
+n8 --> n1 : thresholdService
+@enduml

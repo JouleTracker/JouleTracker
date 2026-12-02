@@ -1,0 +1,120 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Angular – reportes y recomendaciones | Sprint 4
+hide empty members
+class "ReportsViewComponent" as n0 {
+  + store : ReportsStore
+  + showFilters : boolean
+  + period
+  + startDate
+  + endDate
+  + applied
+  + filtered
+  + dailyAggregated
+  + chartSeries
+  + total
+  + rate() : number
+  + ngOnInit() : void
+  + toggleFilters() : void
+  + selectPeriod() : void
+  + applyFilters() : void
+  + reset() : void
+  + exportCsv() : void
+  + exportPdf() : void
+}
+class "ReportsStore" as n1 {
+  - api : ReportsApi
+  - iamStore : IamStore
+  - _records : ConsumptionRecord[]
+  + rate : number
+  + applied : FilterRange
+  + error : string
+  + isLoading : boolean
+  + isExporting : boolean
+  + historyLimitDays
+  + currentPlan
+  + loadInitialData(from: string, to: string) : void
+  + applyCustomRange(start: string, end: string) : boolean
+  + applyDaysPreset(days: number) : void
+  + applyCurrentMonthPreset() : void
+  + resetToDefault() : void
+  + buildCsvFromFiltered() : string
+  + exportCsv() : void
+  + buildPrintableReportHtml() : string
+}
+class "ReportsApi" as n2 {
+  - http : HttpClient
+  - iamStore : IamStore
+  - baseUrl
+  + getConsumptionRecords(from: string, to: string) : Observable<ConsumptionRecord[]>
+  + exportConsumptionCsv(from: string, to: string) : Observable<Blob>
+}
+interface "ConsumptionRecord" as n3 {
+  + id : number
+  + date : string
+  + consumptionKwh : number
+  + recordedAt : string
+  + deviceName : string
+}
+class "RecommendationsViewComponent" as n4 {
+  + store : RecommendationsStore
+  + iamStore : IamStore
+  - categoryKeyMap : Record<string, string>
+  + impactOptions : ImpactOption[]
+  + categories : CategoryOption[]
+  + selectedSort
+  + getCategoryKey(cat: string) : string
+  + getImpactKey(impact: RecommendationImpact | string) : string
+  + getCo2Avoided(kwh: number) : number
+  + ngOnInit() : void
+  + onSelectCategory(value: string) : void
+  + onSelectImpact(value: 'all' | RecommendationImpact) : void
+  + onToggleCompleted(id: number) : void
+  + onSortChange(event: Event) : void
+}
+class "RecommendationsStore" as n5 {
+  - api : RecommendationsApi
+  - iamStore : IamStore
+  - devicesStore : DevicesStore
+  - sensorsStore : SensorsStore
+  - consumptionStore : ConsumptionStore
+  - translate : TranslateService
+  - _items : RecommendationItem[]
+  - _completedGeneratedIds : Set<number
+  + selectedCategory : string
+  + selectedImpact : 'all' | RecommendationImpact
+  + loadAll(targetUserId: number) : void
+  + createRecommendation(payload: CreateRecommendationPayload) : Promise<RecommendationItem | null>
+  + setCategory(category: string) : void
+  + setImpact(impact: 'all' | RecommendationImpact) : void
+  + setSort(sort: 'impact' | 'name') : void
+  + toggleCompleted(id: number) : void
+}
+class "RecommendationsApi" as n6 {
+  - http : HttpClient
+  - baseUrl
+  - endpoint
+  + getRecommendations(userId: number) : Observable<RecommendationItem[]>
+  + createRecommendation(payload: CreateRecommendationPayload) : Observable<RecommendationItem>
+}
+interface "RecommendationItem" as n7 {
+  + id : number
+  + userId : number
+  + title : string
+  + description : string
+  + estimatedSavingKwh : number
+  + estimatedSavingAmount : number
+  + category : RecommendationCategory | string
+  + completed : boolean
+  + createdAt : string
+  + deviceName : string
+}
+n0 --> n1 : store
+n1 --> n2 : api
+n1 --> n3 : _records, dailyAggregated [*]
+n2 ..> n3 : getConsumptionRecords()
+n4 --> n5 : store
+n5 --> n6 : api
+n5 --> n7 : _items, allRecommendations, filtere… [*]
+n6 ..> n7 : getRecommendations()
+@enduml

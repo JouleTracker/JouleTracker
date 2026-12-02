@@ -1,0 +1,67 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Recommendations – recomendaciones | Sprint 4
+hide empty members
+class "Recommendation" as n0 {
+  - id : Long
+  - userId : Long
+  - title : String
+  - description : String
+  - estimatedSavingKwh : Double
+  - estimatedSavingAmount : Double
+  - category : String
+  - completed : boolean
+  - createdAt : LocalDateTime
+  + markAsCreated() : void
+}
+enum "RecommendationCategory" as n1 {
+  + SAVING : RecommendationCategory
+  + EFFICIENCY : RecommendationCategory
+  + MAINTENANCE : RecommendationCategory
+  + GENERAL : RecommendationCategory
+}
+interface "RecommendationRepository" as n2 {
+  + save(recommendation: Recommendation) : Recommendation
+  + findById(id: Long) : Optional<Recommendation>
+  + findAllByUserId(userId: Long) : List<Recommendation>
+}
+class "RecommendationRepositoryImpl" as n3 {
+  - persistenceRepository : RecommendationPersistenceRepository
+  + save(recommendation: Recommendation) : Recommendation
+  + findById(id: Long) : Optional<Recommendation>
+  + findAllByUserId(userId: Long) : List<Recommendation>
+}
+class "RecommendationPersistenceEntity" as n4 {
+  - id : Long
+  - userId : Long
+  - title : String
+  - description : String
+  - estimatedSavingKwh : Double
+  - estimatedSavingAmount : Double
+  - category : String
+  - completed : boolean
+  - createdAt : LocalDateTime
+}
+class "RecommendationCommandServiceImpl" as n5 {
+  - recommendationRepository : RecommendationRepository
+  + handle(command: CreateRecommendationCommand) : Result<Recommendation, ApplicationError>
+}
+class "RecommendationQueryServiceImpl" as n6 {
+  - recommendationRepository : RecommendationRepository
+  - dynamicRecommendationGeneratorService : DynamicRecommendationGeneratorService
+  + handle(query: GetRecommendationsByUserIdQuery) : List<Recommendation>
+}
+class "RecommendationsController" as n7 {
+  - commandService : RecommendationCommandService
+  - queryService : RecommendationQueryService
+  + getRecommendations(userId: Long) : ResponseEntity<List<RecommendationResource>>
+  + createRecommendation(resource: CreateRecommendationResource) : ResponseEntity<?>
+}
+n2 ..> n0 : save()
+n3 ..> n0 : save()
+n3 ..|> n2 : implementa
+n5 ..> n0 : handle()
+n5 --> n2 : recommendationRepository
+n6 ..> n0 : handle()
+n6 --> n2 : recommendationRepository
+@enduml

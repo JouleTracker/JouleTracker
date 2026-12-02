@@ -1,0 +1,113 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Angular – consumo y metas | Sprint 4
+hide empty members
+class "ConsumptionStore" as n0 {
+  - api : ConsumptionApi
+  - iamStore : IamStore
+  - devicesStore : DevicesStore
+  - sensorsStore : SensorsStore
+  - summarySignal : ConsumptionSummary | null
+  + summary
+  - selectedPeriodSignal : 'dia' | 'semana' | 'mes' | 'ano'
+  + selectedPeriod
+  - energyReadingSignal : EnergyReading | null
+  + energyReading
+  + loadAll() : void
+  + loadMonthlyGoal() : void
+  + saveMonthlyGoal(targetKwh: number, year: number, month: number, onSuccess: () => void) : void
+  + deleteMonthlyGoal(onSuccess: () => void) : void
+  + setPeriod(period: 'dia' | 'semana' | 'mes' | 'ano') : void
+  + loadEnergyReadings(period: 'dia' | 'semana' | 'mes' | 'ano') : void
+}
+class "ConsumptionApi" as n1 {
+  - summaryAssembler
+  - readingAssembler
+  - distributionAssembler
+  - comparativeAssembler
+  - historyAssembler
+  - monthlyGoalAssembler
+  - http : HttpClient
+  - iamStore : IamStore
+  + getSummary(period: 'dia' | 'semana' | 'mes' | 'ano') : Observable<ConsumptionSummary | null>
+  + getEnergyReadings(period: 'dia' | 'semana' | 'mes' | 'ano') : Observable<EnergyReading>
+  + getDeviceDistribution(period: 'dia' | 'semana' | 'mes' | 'ano') : Observable<DeviceDistribution[]>
+  + getComparativeConsumption(period: 'dia' | 'semana' | 'mes' | 'ano') : Observable<ComparativeConsumption[]>
+  + getConsumptionHistory(period: 'dia' | 'semana' | 'mes' | 'ano') : Observable<ConsumptionHistory[]>
+  + getCurrentMonthlyGoal(userId: number) : Observable<MonthlyGoal | null>
+  + createMonthlyGoal(payload: Omit<CreateMonthlyGoalPayload, 'userId'> & { userId?: number }) : Observable<MonthlyGoal>
+  + updateMonthlyGoal(id: number, payload: UpdateMonthlyGoalPayload) : Observable<MonthlyGoal>
+}
+class "ConsumptionViewComponent" as n2 {
+  + store : ConsumptionStore
+}
+class "MonthlyGoal" as n3 {
+  + id : number
+  + userId : number
+  + targetKwh : number
+  + year : number
+  + month : number
+  + currentKwh : number
+  + progressPercentage : number
+  + remainingKwh : number
+  + exceeded : boolean
+  + clampedProgress() : number
+  + statusLevel() : 'normal' | 'warning' | 'exceeded'
+  + formattedPeriod() : string
+  + exceededByKwh() : number
+}
+class "MonthlyGoalAssembler" as n4 {
+  + toEntity(resource: MonthlyGoalResource) : MonthlyGoal
+  + toEntities(resources: MonthlyGoalResource[]) : MonthlyGoal[]
+}
+class "MonthlyGoalWidgetComponent" as n5 {
+  + store : ConsumptionStore
+  + modalOpen : boolean
+  + openModal() : void
+  + closeModal() : void
+  + handleSaveGoal(payload: MonthlyGoalFormSubmit) : void
+  + handleDeleteGoal() : void
+}
+class "MonthlyGoalModalComponent" as n6 {
+  - translate : TranslateService
+  + isOpen : boolean
+  + goal : MonthlyGoal | null
+  + saving : boolean
+  + errorMessage : string | null
+  + closeModal
+  + saveGoal
+  + deleteGoal
+  + targetKwhInput : number
+  + yearInput : number
+  + ngOnChanges(changes: SimpleChanges) : void
+  + onSubmit() : void
+  + onDelete() : void
+  + onClose() : void
+}
+class "ConsumptionSummary" as n7 {
+  + id : number
+  + totalConsumption : number
+  + totalConsumptionDiff : number
+  + totalConsumptionDiffLabel : string
+  + periodConsumption : number
+  + periodConsumptionDiff : number
+  + currentPower : number
+  + activeDevicesCount : number
+  + baselineMonthlyKwh : number
+  + savedKwhWeekly : number
+  + estimatedCost() : number
+  + periodEstimatedCost() : number
+  + estimatedSavings() : number
+  + avoidedEmissionsKg() : number
+  + avoidedEmissionsEquivalence() : string
+}
+n0 --> n1 : api
+n0 --> n3 : monthlyGoalSignal
+n0 --> n7 : summarySignal
+n1 ..> n3 : getCurrentMonthlyGoal()
+n1 ..> n7 : getSummary()
+n2 --> n0 : store
+n4 ..> n3 : toEntity()
+n5 --> n0 : store
+n6 --> n3 : goal
+@enduml

@@ -1,0 +1,103 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Angular – alertas | Sprint 4
+hide empty members
+class "Alert" as n0 {
+  + id : number
+  + userId : number
+  + sensorId : number
+  + category : AlertType | string
+  + deviceId : number
+  + deviceName : string
+  + location : string
+  + thresholdPowerKw : number
+  + currentPowerKw : number
+  + maintenanceDueDate : string
+  + isCritical() : boolean
+  + isMaintenanceOverdue() : boolean
+  + daysOverdue() : number
+  + formattedMaintenanceDate() : string
+  + dynamicMessage() : string
+  + device() : string
+  + powerKw() : number
+}
+interface "AlertResource" as n1 {
+  + userId : number
+  + sensorId : number
+  + category : AlertType | string
+  + deviceId : number
+  + deviceName : string
+  + location : string
+  + thresholdPowerKw : number
+  + currentPowerKw : number
+  + maintenanceDueDate : string
+  + timestamp : string
+}
+class "AlertAssembler" as n2 {
+  + toEntity(resource: AlertResource) : Alert
+  + toEntities(resources: AlertResource[]) : Alert[]
+}
+class "AlertsApi" as n3 {
+  - alertAssembler
+  - http : HttpClient
+  - iamStore : IamStore
+  + getAlerts() : Observable<Alert[]>
+  + getCriticalAlerts() : Observable<Alert[]>
+  + getRecentAlerts() : Observable<Alert[]>
+  + markAsRead(id: number) : Observable<Alert>
+}
+class "AlertsStore" as n4 {
+  - alertsSignal : Alert[]
+  + alerts
+  - criticalAlertsSignal : Alert[]
+  - selectedCategorySignal : string
+  + selectedCategory
+  - selectedSortSignal : string
+  + selectedSort
+  - loadingSignal : boolean
+  + loading
+  - updatingIdSignal : number | null
+  + hasShownOverloadModal(alertId: number) : boolean
+  + markOverloadModalShown(alertId: number) : void
+  + ngOnDestroy() : void
+  + startAutoRefresh(intervalMs: number) : void
+  + stopAutoRefresh() : void
+  + loadAll() : void
+  + refreshSilent() : void
+  + loadCriticalAlerts() : void
+}
+class "AlertsViewComponent" as n5 {
+  + store : AlertsStore
+  - router : Router
+  + categories : string[]
+  + ngOnInit() : void
+  + selectCategory(category: string) : void
+  + onSortChange(sort: string) : void
+  + getSeverityIcon(severity: AlertSeverity) : string
+  + getPillClass(status: AlertStatus) : string
+  + markAsRead(id: number, event: Event) : void
+  + markAllAsRead() : void
+  + refreshAlerts() : void
+}
+class "OverloadAlertBannerComponent" as n6 {
+  + store : AlertsStore
+  - router : Router
+  + modalOpen : boolean
+  + selectedAlert : Alert | null
+  - localShownModalAlertIds
+  + openModal(alert: Alert) : void
+  + closeModal() : void
+  + acknowledgeAlert(alert: Alert) : void
+  + goToDevices() : void
+  + goToAlerts() : void
+}
+n2 ..> n0 : toEntity()
+n2 ..> n1 : toEntity()
+n3 ..> n0 : getAlerts()
+n4 --> n0 : alertsSignal, criticalAlertsSignal [*]
+n4 ..> n3 : constructor()
+n5 ..> n0 : markAlertAsRead()
+n5 --> n4 : store
+n6 --> n0 : selectedAlert
+n6 --> n4 : store
+@enduml

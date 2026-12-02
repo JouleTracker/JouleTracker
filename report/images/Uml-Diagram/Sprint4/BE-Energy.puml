@@ -1,0 +1,90 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Energy – mediciones y consultas | Sprint 4
+hide empty members
+class "EnergyMeasurement" as n0 {
+  - DEFAULT_TARIFF_PEN_PER_KWH : double
+  - CO2_KG_PER_KWH : double
+  - id : Long
+  - userId : Long
+  - sensorId : Long
+  - deviceId : Long
+  - deviceName : String
+  - deviceCategory : String
+  - powerKw : Double
+  - energyKwh : Double
+  + markAsRegistered() : void
+  + calculateCost(kwh: double) : double
+  + calculateAvoidedEmissionsKg(kwhSaved: double) : double
+}
+class "EnergyReading" as n1 {
+  - id : Long
+  - label : String
+  - timestamp : LocalDateTime
+  - kwh : Double
+  - powerKw : Double
+  - cost : Double
+  - deviceId : Long
+  - deviceName : String
+}
+class "ConsumptionSummary" as n2 {
+  - userId : Long
+  - period : ConsumptionPeriod
+  - totalKwh : Double
+  - totalCost : Double
+  - averagePowerKw : Double
+  - peakPowerKw : Double
+  - variationPercentage : Double
+  - avoidedEmissionsKg : Double
+  - activeDevicesCount : Integer
+}
+class "ConsumptionHistory" as n3 {
+  - id : Long
+  - deviceId : Long
+  - deviceName : String
+  - category : String
+  - powerKw : Double
+  - energyKwh : Double
+  - cost : Double
+  - status : String
+  - recordedAt : LocalDateTime
+}
+enum "ConsumptionPeriod" as n4 {
+  + DAILY : ConsumptionPeriod
+  + WEEKLY : ConsumptionPeriod
+  + MONTHLY : ConsumptionPeriod
+  + YEARLY : ConsumptionPeriod
+  - code : String
+  - displayName : String
+}
+interface "EnergyMeasurementRepository" as n5 {
+  + save(measurement: EnergyMeasurement) : EnergyMeasurement
+  + findById(id: Long) : Optional<EnergyMeasurement>
+  + findAllByUserId(userId: Long) : List<EnergyMeasurement>
+  + findAllByUserIdAndMeasuredAtBetween(userId: Long, start: LocalDateTime, end: LocalDateTime) : List<EnergyMeasurement>
+  + findAllByUserIdAndDeviceIdAndMeasuredAtBetween(userId: Long, deviceId: Long, start: LocalDateTime, end: LocalDateTime) : List<EnergyMeasurement>
+  + findTopBySensorIdOrderByMeasuredAtDesc(sensorId: Long) : Optional<EnergyMeasurement>
+}
+class "EnergyMeasurementCommandServiceImpl" as n6 {
+  - measurementRepository : EnergyMeasurementRepository
+  - devicesContextFacade : DevicesContextFacade
+  - alertCommandService : AlertCommandService
+  + handle(command: RegisterEnergyMeasurementCommand) : Result<EnergyMeasurement, ApplicationError>
+}
+class "TelemetryController" as n7 {
+  - energyMeasurementCommandService : EnergyMeasurementCommandService
+  - energyReadingQueryService : EnergyReadingQueryService
+  + receiveEnergyReading(resource: RegisterTelemetryReadingResource, userId: Long) : ResponseEntity<?>
+  + getLatestSensorReading(id: Long) : ResponseEntity<?>
+}
+class "ConsumptionHistoryQueryServiceImpl" as n8 {
+  - measurementRepository : EnergyMeasurementRepository
+  + handle(query: GetConsumptionHistoryQuery) : List<ConsumptionHistory>
+}
+n2 --> n4 : period
+n5 ..> n0 : save()
+n6 ..> n0 : handle()
+n6 --> n5 : measurementRepository
+n8 ..> n3 : handle()
+n8 --> n5 : measurementRepository
+@enduml

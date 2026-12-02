@@ -1,0 +1,104 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Angular – áreas de negocio | Sprint 4
+hide empty members
+class "Area" as n0 {
+  + id : number
+  + name : string
+  + description : string
+  + floor : string
+  + icon : string
+  + userId : number
+  + notificationRecipients : readonly string[]
+  + constructor(props: AreaProps)
+}
+interface "AreaResource" as n1 {
+  + id : number
+  + name : string
+  + description : string
+  + floor : string
+  + icon : string
+  + userId : number
+  + notificationRecipients : string[]
+}
+class "AreaAssembler" as n2 {
+  + toEntity(resource: AreaResource) : Area
+  + toEntities(resources: AreaResource[]) : Area[]
+  + toResource(entity: Area) : AreaResource
+}
+class "AreasApi" as n3 {
+  - assembler
+  - http : HttpClient
+  - iamStore : IamStore
+  + getAreas() : Observable<Area[]>
+  + getAreaById(id: number) : Observable<Area>
+  + createArea(payload: Partial<AreaResource>) : Observable<Area>
+  + updateArea(id: number, changes: Partial<AreaResource>) : Observable<Area>
+  + deleteArea(id: number) : Observable<void>
+}
+class "AreasStore" as n4 {
+  - api : AreasApi
+  - devicesStore : DevicesStore
+  - sensorsStore : SensorsStore
+  - iamStore : IamStore
+  - _areas : Area[]
+  + areas
+  + loading : boolean
+  + error : string | null
+  + areasWithMetrics : AreaMetrics[]
+  + totalAreas
+  + loadAreas() : void
+  + createArea(payload: Partial<AreaResource>) : Observable<Area>
+  + updateArea(id: number, changes: Partial<AreaResource>) : Observable<Area>
+  + deleteArea(id: number) : Observable<void>
+}
+class "AreasViewComponent" as n5 {
+  - fb : FormBuilder
+  + store : AreasStore
+  + showModal : boolean
+  + isEditing : boolean
+  + editingAreaId : number | null
+  + isSubmitting : boolean
+  + formError : string | null
+  + showDeleteModal : boolean
+  + areaToDelete : Area | null
+  + recipientChips : string[]
+  + getFloorKey(floor: string) : string
+  + openCreateModal() : void
+  + openEditModal(area: Area) : void
+  + isEmailValid(email: string) : boolean
+  + onRecipientDraftChange(value: string) : void
+  + onRecipientKeydown(event: KeyboardEvent) : void
+  + addRecipientFromDraft() : void
+  + removeRecipientChip(email: string) : void
+}
+class "AreasComparisonChartComponent" as n6 {
+  - translate : TranslateService
+  - destroyRef : DestroyRef
+  + items : AreaMetrics[]
+  + chartDirective : BaseChartDirective
+  + viewMode : AreaCompareMode
+  + selectedAreaAId : number | null
+  + selectedAreaBId : number | null
+  + barChartType : ChartType
+  + barChartOptions : ChartConfiguration['options']
+  + barChartData : ChartData<'bar'>
+  + canCompareTwo() : boolean
+  + areaA() : AreaMetrics | null
+  + areaB() : AreaMetrics | null
+  + comparisonInsight() : { leaderName: string; otherName: string; diffKwh: number; diffCost: number; diffPct: number | null; isEqual: boolean; } | null
+  + ngAfterViewInit() : void
+  + ngOnChanges(changes: SimpleChanges) : void
+  + setViewMode(mode: AreaCompareMode) : void
+  + onSelectAreaA(areaId: number | string) : void
+}
+n2 ..> n0 : toEntity()
+n2 ..> n1 : toEntity()
+n3 ..> n0 : getAreas()
+n3 ..> n1 : createArea()
+n4 --> n0 : _areas [*]
+n4 ..> n1 : createArea()
+n4 --> n3 : api
+n5 --> n0 : areaToDelete
+n5 --> n4 : store
+@enduml

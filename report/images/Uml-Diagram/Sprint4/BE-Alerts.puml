@@ -1,0 +1,89 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Alerts – gestión de alertas | Sprint 4
+hide empty members
+class "Alert" as n0 {
+  - id : Long
+  - userId : Long
+  - sensorId : Long
+  - deviceId : Long
+  - title : String
+  - description : String
+  - severity : AlertSeverity
+  - actionUrl : String
+  - read : boolean
+  - status : AlertStatus
+  + markAsRead() : void
+}
+enum "AlertSeverity" as n1 {
+  + INFO : AlertSeverity
+  + WARNING : AlertSeverity
+  + CRITICAL : AlertSeverity
+  - code : String
+}
+enum "AlertStatus" as n2 {
+  + ACTIVE : AlertStatus
+  + READ : AlertStatus
+  - displayName : String
+}
+interface "AlertRepository" as n3 {
+  + save(alert: Alert) : Alert
+  + findById(id: Long) : Optional<Alert>
+  + findAllByUserIdOrderByCreatedAtDesc(userId: Long) : List<Alert>
+  + existsActiveByUserIdAndSensorIdAndTitle(userId: Long, sensorId: Long, title: String) : boolean
+}
+interface "AlertCommandService" as n4 {
+  + handle(command: EvaluateConsumptionAlertCommand) : List<Alert>
+  + evaluateUserSensors(userId: Long) : List<Alert>
+  + handle(command: CreateAlertCommand) : Result<List<Alert>, ApplicationError>
+  + handle(command: MarkAlertAsReadCommand) : Result<Alert, ApplicationError>
+}
+class "AlertCommandServiceImpl" as n5 {
+  - PREVENTIVE_THRESHOLD_RATIO : double
+  - CRITICAL_EXCESS_RATIO : double
+  - alertRepository : AlertRepository
+  - devicesContextFacade : DevicesContextFacade
+  - iamContextFacade : IamContextFacade
+  - eventPublisher : ApplicationEventPublisher
+  + handle(command: EvaluateConsumptionAlertCommand) : List<Alert>
+  + evaluateUserSensors(userId: Long) : List<Alert>
+  + handle(command: CreateAlertCommand) : Result<List<Alert>, ApplicationError>
+  + handle(command: MarkAlertAsReadCommand) : Result<Alert, ApplicationError>
+}
+class "AlertsController" as n6 {
+  - alertCommandService : AlertCommandService
+  - alertQueryService : AlertQueryService
+  + getAlerts(userId: Long, activeOnly: Boolean, severity: String, acceptLanguage: String) : ResponseEntity<List<AlertResource>>
+  + getActiveCriticalAlerts(userId: Long, acceptLanguage: String) : ResponseEntity<List<AlertResource>>
+  + createAlert(resource: CreateAlertResource) : ResponseEntity<?>
+  + markAlertAsRead(id: Long, acceptLanguage: String) : ResponseEntity<?>
+  + updateAlertAsRead(id: Long, acceptLanguage: String) : ResponseEntity<?>
+}
+class "AlertQueryServiceImpl" as n7 {
+  - alertRepository : AlertRepository
+  - alertCommandService : AlertCommandService
+  + handle(query: GetAlertsByUserIdQuery) : List<Alert>
+  + handle(query: GetActiveAlertsByUserIdQuery) : List<Alert>
+  + handle(query: GetAlertSummaryByUserIdQuery) : AlertSummary
+}
+class "CriticalAlertNotificationService" as n8 {
+  - iamContextFacade : IamContextFacade
+  - businessEnergyContextFacade : BusinessEnergyContextFacade
+  - emailService : EmailService
+  - preferencesService : NotificationPreferencesService
+  + notifyCriticalAlert(alert: Alert, snapshot: SensorThresholdSnapshot) : void
+}
+n0 --> n1 : severity
+n0 --> n2 : status
+n3 ..> n0 : save()
+n4 ..> n0 : handle()
+n5 ..> n0 : handle()
+n5 ..> n1 : saveIfNotDuplicate()
+n5 --> n3 : alertRepository
+n5 ..|> n4 : implementa
+n6 --> n4 : alertCommandService
+n7 ..> n0 : handle()
+n7 --> n3 : alertRepository
+n7 --> n4 : alertCommandService
+n8 ..> n0 : notifyCriticalAlert()
+@enduml

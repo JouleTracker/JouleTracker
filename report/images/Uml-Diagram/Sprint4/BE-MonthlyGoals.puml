@@ -1,0 +1,89 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Alerts – metas mensuales | Sprint 4
+hide empty members
+class "MonthlyGoal" as n0 {
+  - id : Long
+  - userId : Long
+  - targetKwh : Double
+  - year : Integer
+  - month : Integer
+  + updateGoal(targetKwh: Double, year: Integer, month: Integer) : void
+}
+class "MonthlyGoalProgress" as n1 {
+  - id : Long
+  - userId : Long
+  - targetKwh : Double
+  - year : Integer
+  - month : Integer
+  - currentKwh : Double
+  - progressPercentage : Double
+  - remainingKwh : Double
+  - exceeded : boolean
+}
+interface "MonthlyGoalRepository" as n2 {
+  + save(goal: MonthlyGoal) : MonthlyGoal
+  + findById(id: Long) : Optional<MonthlyGoal>
+  + findAllByUserId(userId: Long) : List<MonthlyGoal>
+  + findByUserIdAndYearAndMonth(userId: Long, year: Integer, month: Integer) : Optional<MonthlyGoal>
+  + existsByUserIdAndYearAndMonth(userId: Long, year: Integer, month: Integer) : boolean
+  + deleteById(id: Long) : void
+}
+class "MonthlyGoalRepositoryImpl" as n3 {
+  - persistenceRepository : MonthlyGoalPersistenceRepository
+  - domainEventPublisher : DomainEventPublisher
+  + save(goal: MonthlyGoal) : MonthlyGoal
+  + findById(id: Long) : Optional<MonthlyGoal>
+  + findAllByUserId(userId: Long) : List<MonthlyGoal>
+  + findByUserIdAndYearAndMonth(userId: Long, year: Integer, month: Integer) : Optional<MonthlyGoal>
+  + existsByUserIdAndYearAndMonth(userId: Long, year: Integer, month: Integer) : boolean
+  + deleteById(id: Long) : void
+}
+class "MonthlyGoalPersistenceEntity" as n4 {
+  - userId : Long
+  - targetKwh : Double
+  - goalYear : Integer
+  - goalMonth : Integer
+  + MonthlyGoalPersistenceEntity()
+}
+interface "MonthlyGoalCommandService" as n5 {
+  + handle(command: CreateMonthlyGoalCommand) : Result<MonthlyGoal, ApplicationError>
+  + handle(command: UpdateMonthlyGoalCommand) : Result<MonthlyGoal, ApplicationError>
+  + handle(command: DeleteMonthlyGoalCommand) : Result<Void, ApplicationError>
+}
+class "MonthlyGoalCommandServiceImpl" as n6 {
+  - monthlyGoalRepository : MonthlyGoalRepository
+  + handle(command: CreateMonthlyGoalCommand) : Result<MonthlyGoal, ApplicationError>
+  + handle(command: UpdateMonthlyGoalCommand) : Result<MonthlyGoal, ApplicationError>
+  + handle(command: DeleteMonthlyGoalCommand) : Result<Void, ApplicationError>
+}
+class "MonthlyGoalQueryServiceImpl" as n7 {
+  - monthlyGoalRepository : MonthlyGoalRepository
+  - energyMeasurementRepository : EnergyMeasurementRepository
+  + handle(query: GetMonthlyGoalsByUserIdQuery) : List<MonthlyGoalProgress>
+  + handle(query: GetMonthlyGoalByIdQuery) : Optional<MonthlyGoalProgress>
+  + handle(query: GetCurrentMonthlyGoalQuery) : Optional<MonthlyGoalProgress>
+  + toProgress(goal: MonthlyGoal) : MonthlyGoalProgress
+}
+class "MonthlyGoalsController" as n8 {
+  - monthlyGoalCommandService : MonthlyGoalCommandService
+  - monthlyGoalQueryService : MonthlyGoalQueryService
+  + createMonthlyGoal(resource: CreateMonthlyGoalResource, userId: Long) : ResponseEntity<?>
+  + getMonthlyGoals(userId: Long) : ResponseEntity<List<MonthlyGoalResource>>
+  + getCurrentMonthlyGoal(userId: Long, year: Integer, month: Integer) : ResponseEntity<MonthlyGoalResource>
+  + getMonthlyGoalById(id: Long) : ResponseEntity<MonthlyGoalResource>
+  + updateMonthlyGoal(id: Long, userId: Long, resource: UpdateMonthlyGoalResource) : ResponseEntity<?>
+  + deleteMonthlyGoal(id: Long, userId: Long) : ResponseEntity<?>
+}
+n2 ..> n0 : save()
+n3 ..> n0 : save()
+n3 ..|> n2 : implementa
+n5 ..> n0 : handle()
+n6 ..> n0 : handle()
+n6 --> n2 : monthlyGoalRepository
+n6 ..|> n5 : implementa
+n7 ..> n0 : toProgress()
+n7 ..> n1 : handle()
+n7 --> n2 : monthlyGoalRepository
+n8 --> n5 : monthlyGoalCommandService
+@enduml

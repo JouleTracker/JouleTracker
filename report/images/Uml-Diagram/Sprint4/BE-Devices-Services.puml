@@ -1,0 +1,74 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Devices – servicios y controladores | Sprint 4
+hide empty members
+class "DevicesController" as n0 {
+  - deviceCommandService : DeviceCommandService
+  - deviceQueryService : DeviceQueryService
+  + createDevice(resource: CreateDeviceResource, userId: Long) : ResponseEntity<?>
+  + getDevices(userId: Long) : ResponseEntity<List<DeviceResource>>
+  + getDeviceById(id: Long) : ResponseEntity<DeviceResource>
+  + updateDevice(id: Long, userId: Long, resource: UpdateDeviceResource) : ResponseEntity<?>
+  + deleteDevice(id: Long, userId: Long) : ResponseEntity<?>
+}
+class "SensorsController" as n1 {
+  - sensorCommandService : SensorCommandService
+  - sensorQueryService : SensorQueryService
+  + registerSensor(resource: RegisterSensorResource, userId: Long) : ResponseEntity<?>
+  + getSensors(userId: Long) : ResponseEntity<List<SensorResource>>
+  + getSensorById(id: Long) : ResponseEntity<SensorResource>
+  + updateSensor(id: Long, userId: Long, resource: UpdateSensorResource) : ResponseEntity<?>
+  + deleteSensor(id: Long, userId: Long) : ResponseEntity<?>
+}
+class "DeviceCommandServiceImpl" as n2 {
+  - deviceRepository : DeviceRepository
+  - eventPublisher : ApplicationEventPublisher
+  + handle(command: CreateDeviceCommand) : Result<Device, ApplicationError>
+  + handle(command: UpdateDeviceCommand) : Result<Device, ApplicationError>
+  + handle(command: DeleteDeviceCommand) : Result<Void, ApplicationError>
+}
+class "SensorCommandServiceImpl" as n3 {
+  - sensorRepository : SensorRepository
+  - deviceRepository : DeviceRepository
+  - applianceProfileRepository : ApplianceProfileRepository
+  - businessAreaRepository : BusinessAreaRepository
+  + handle(command: RegisterSensorCommand) : Result<Sensor, ApplicationError>
+  + handle(command: UpdateSensorCommand) : Result<Sensor, ApplicationError>
+  + handle(command: DeleteSensorCommand) : Result<Void, ApplicationError>
+}
+interface "DeviceRepository" as n4 {
+  + findById(id: Long) : Optional<Device>
+  + findAllByUserId(userId: Long) : List<Device>
+  + findAll() : List<Device>
+  + save(device: Device) : Device
+  + deleteById(id: Long) : void
+  + existsByUserIdAndName(userId: Long, name: String) : boolean
+}
+interface "SensorRepository" as n5 {
+  + findById(id: Long) : Optional<Sensor>
+  + findBySerialNumber(serialNumber: SerialNumber) : Optional<Sensor>
+  + findAllByUserId(userId: Long) : List<Sensor>
+  + findAll() : List<Sensor>
+  + findByAssignedDeviceId(deviceId: Long) : List<Sensor>
+  + save(sensor: Sensor) : Sensor
+  + deleteById(id: Long) : void
+  + existsBySerialNumber(serialNumber: SerialNumber) : boolean
+}
+interface "DeviceCommandService" as n6 {
+  + handle(command: CreateDeviceCommand) : Result<Device, ApplicationError>
+  + handle(command: UpdateDeviceCommand) : Result<Device, ApplicationError>
+  + handle(command: DeleteDeviceCommand) : Result<Void, ApplicationError>
+}
+interface "SensorCommandService" as n7 {
+  + handle(command: RegisterSensorCommand) : Result<Sensor, ApplicationError>
+  + handle(command: UpdateSensorCommand) : Result<Sensor, ApplicationError>
+  + handle(command: DeleteSensorCommand) : Result<Void, ApplicationError>
+}
+n0 --> n6 : deviceCommandService
+n1 --> n7 : sensorCommandService
+n2 --> n4 : deviceRepository
+n2 ..|> n6 : implementa
+n3 --> n4 : deviceRepository
+n3 --> n5 : sensorRepository
+n3 ..|> n7 : implementa
+@enduml

@@ -1,0 +1,81 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Billing – suscripciones | Sprint 4
+hide empty members
+class "Subscription" as n0 {
+  - id : Long
+  - userId : Long
+  - plan : SubscriptionPlan
+  - status : SubscriptionStatus
+  - stripeCustomerId : String
+  - stripeCheckoutSessionId : String
+  - currentPeriodStart : Instant
+  - currentPeriodEnd : Instant
+  + createNone(userId: Long) : Subscription
+  + createDefault(userId: Long) : Subscription
+  + recordPendingCheckout(checkoutSessionId: String) : void
+  + activatePlan(newPlan: SubscriptionPlan, checkoutSessionId: String, customerId: String, activatedAt: Instant) : void
+  + cancel() : void
+  + isActive() : boolean
+  + isCanceled() : boolean
+  + getId() : Long
+}
+enum "SubscriptionStatus" as n1 {
+  + NONE : SubscriptionStatus
+  + ACTIVE : SubscriptionStatus
+  + PENDING_PAYMENT : SubscriptionStatus
+  + CANCELED : SubscriptionStatus
+}
+enum "SubscriptionPlan" as n2 {
+  + STARTER : SubscriptionPlan
+  + PLUS : SubscriptionPlan
+  + PRO : SubscriptionPlan
+  - displayName : String
+  - monthlyPriceCents : long
+}
+interface "SubscriptionRepository" as n3 {
+  + findByUserId(userId: Long) : Optional<Subscription>
+  + findByStripeCheckoutSessionId(stripeCheckoutSessionId: String) : Optional<Subscription>
+  + save(subscription: Subscription) : Subscription
+}
+class "SubscriptionRepositoryAdapter" as n4 {
+  - jpaRepository : SpringDataJpaSubscriptionRepository
+  - mapper : SubscriptionPersistenceMapper
+  + findByUserId(userId: Long) : Optional<Subscription>
+  + findByStripeCheckoutSessionId(stripeCheckoutSessionId: String) : Optional<Subscription>
+  + save(subscription: Subscription) : Subscription
+}
+class "SubscriptionsController" as n5 {
+  - getCurrentSubscriptionUseCase : GetCurrentSubscriptionUseCase
+  - createCheckoutSessionUseCase : CreateCheckoutSessionUseCase
+  - confirmCheckoutSessionUseCase : ConfirmCheckoutSessionUseCase
+  - cancelSubscriptionUseCase : CancelSubscriptionUseCase
+  - handleStripeWebhookUseCase : HandleStripeWebhookUseCase
+  + getMySubscription(principal: AuthenticatedUserDetails) : ResponseEntity<?>
+  + createCheckoutSession(request: CreateCheckoutSessionRequest, principal: AuthenticatedUserDetails) : ResponseEntity<?>
+  + confirmCheckoutSession(request: ConfirmCheckoutSessionRequest, principal: AuthenticatedUserDetails) : ResponseEntity<?>
+  + cancelMySubscription(principal: AuthenticatedUserDetails) : ResponseEntity<?>
+  + handleWebhook(payload: String, stripeSignature: String) : ResponseEntity<?>
+}
+interface "CancelSubscriptionUseCase" as n6 {
+  + handle(userId: Long) : Result<SubscriptionResult, ApplicationError>
+}
+class "CancelSubscriptionUseCaseImpl" as n7 {
+  - subscriptionRepository : SubscriptionRepository
+  + handle(userId: Long) : Result<SubscriptionResult, ApplicationError>
+}
+interface "StripeCheckoutGateway" as n8 {
+  + createCheckoutSession(userId: Long, userEmail: String, plan: SubscriptionPlan, successUrl: String, cancelUrl: String) : CheckoutSessionCreated
+  + retrieveCheckoutSession(sessionId: String) : CheckoutSessionVerification
+  + verifyWebhookSignature(payload: String, signatureHeader: String) : boolean
+}
+n0 --> n1 : status
+n0 --> n2 : plan
+n3 ..> n0 : findByUserId()
+n4 ..> n0 : findByUserId()
+n4 ..|> n3 : implementa
+n5 --> n6 : cancelSubscriptionUseCase
+n7 --> n3 : subscriptionRepository
+n7 ..|> n6 : implementa
+n8 ..> n2 : createCheckoutSession()
+@enduml
