@@ -3539,7 +3539,7 @@ Durante el Sprint 4 se amplió la documentación OpenAPI 3.1 / Swagger UI (`http
 | Alerts | `MonthlyGoalsController` | `GET /api/v1/monthly-goals/current`, `POST`, `PUT`, `DELETE /api/v1/monthly-goals` | Gestión de meta mensual de consumo en kWh (`US-28`). |
 | Alerts | `MonthlyConsumptionThresholdController` | `GET`, `PUT /api/v1/monthly-consumption-thresholds` | Configuración y evaluación del umbral mensual de consumo (`US-26`). |
 | Alerts | `NotificationPreferencesController` | `GET`, `PUT /api/v1/notification-preferences` | Preferencias de notificación por correo y alertas críticas. |
-| Billing | `SubscriptionsController` | `GET /api/v1/subscriptions/current`, `POST /api/v1/subscriptions/checkout-session`, `POST /api/v1/subscriptions/confirm-session`, `POST /api/v1/subscriptions/webhook` | Gestión de planes (`FREE`, `PLUS`, `PRO`) e integración de pagos con Stripe Checkout. |
+| Billing | `SubscriptionsController` | `GET /api/v1/subscriptions/me`, `POST /api/v1/subscriptions/checkout-session`, `POST /api/v1/subscriptions/confirm-session`, `POST /api/v1/subscriptions/cancel`, `POST /api/v1/subscriptions/webhook` | Gestión de planes (`STARTER`, `PLUS`, `PRO`), cancelación (`CANCELED`/`NONE`) e integración de pagos con Stripe Checkout. |
 | Monitoring Space | `HomeConfigurationController` | `GET`, `PUT /api/v1/home-configuration` | Configuración de tarifa eléctrica, nombre del hogar y parámetros base. |
 | Recommendations | `RecommendationsController` | `GET`, `POST`, `PATCH /api/v1/recommendations` | Generación, consulta y emisión de recomendaciones de ahorro energético. |
 | Admin / IAM | `UsersController` | `GET`, `PATCH /api/v1/admin/users` | Gestión administrativa de cuentas y estados de usuario. |
@@ -3549,12 +3549,76 @@ Durante el Sprint 4 se amplió la documentación OpenAPI 3.1 / Swagger UI (`http
 
 **Figura:** Vista de Swagger UI en Render (`JouleTracker Platform 0.0.1-SNAPSHOT OAS 3.1`) mostrando los grupos de controladores incorporados y actualizados en el Sprint 4.
 
+##### Sintaxis de llamada, pruebas en vivo (*Try it out*) y respuestas JSON verificadas en Swagger UI
+
+1. **Meta mensual de consumo (`GET /api/v1/monthly-goals/current`):**
+```bash
+curl -X 'GET' \
+  'https://jouletracker-api-kmok.onrender.com/api/v1/monthly-goals/current?userId=4&year=2026&month=11' \
+  -H 'accept: application/json' \
+  -H 'Authorization: Bearer <JWT>'
+```
+Respuesta `200 OK` verificada en Swagger UI:
+```json
+{
+  "id": 1,
+  "userId": 4,
+  "targetKwh": 250,
+  "year": 2026,
+  "month": 11,
+  "currentKwh": 335.82,
+  "progressPercentage": 134.33,
+  "remainingKwh": 0,
+  "exceeded": true
+}
+```
+
+![Prueba Try it out en Swagger UI para GET /api/v1/monthly-goals/current](report/images/SprintReview/sprint4-swagger-monthly-goals.png)
+
+**Figura:** Ejecución en vivo (*Try it out*) de `GET /api/v1/monthly-goals/current?userId=4&year=2026&month=11` en Render devolviendo `200 OK` con el progreso mensual del usuario autenticado.
+
+2. **Estado de suscripción del usuario (`GET /api/v1/subscriptions/me`):**
+```bash
+curl -X 'GET' \
+  'https://jouletracker-api-kmok.onrender.com/api/v1/subscriptions/me' \
+  -H 'accept: application/json' \
+  -H 'Authorization: Bearer <JWT>'
+```
+Respuesta `200 OK` verificada en Swagger UI:
+```json
+{
+  "userId": 4,
+  "plan": null,
+  "planCode": null,
+  "status": "CANCELED",
+  "currentPeriodStart": null,
+  "currentPeriodEnd": null
+}
+```
+
+![Prueba Try it out en Swagger UI para GET /api/v1/subscriptions/me](report/images/SprintReview/sprint4-swagger-subscriptions.png)
+
+**Figura:** Ejecución en vivo (*Try it out*) de `GET /api/v1/subscriptions/me` verificando el estado `CANCELED` y plan nullable tras cancelación de suscripción.
+
+3. **Lecturas energéticas agregadas por período (`GET /api/v1/energy-readings`):**
+```bash
+curl -X 'GET' \
+  'https://jouletracker-api-kmok.onrender.com/api/v1/energy-readings?userId=4&period=weekly' \
+  -H 'accept: application/json'
+```
+
+![Prueba Try it out en Swagger UI para GET /api/v1/energy-readings](report/images/SprintReview/sprint4-swagger-energy-readings.png)
+
+**Figura:** Ejecución en vivo (*Try it out*) de `GET /api/v1/energy-readings?userId=4&period=weekly` mostrando la respuesta `200 OK` con consolidación diaria sin etiquetas repetidas (`27/11`, `28/11`, `29/11`, `30/11`, `01/12`).
+
+* **Repositorio oficial del Backend:** https://github.com/JouleTracker/Backend (`6e95002`)
+
 #### 5.2.4.7. Software Deployment Evidence for Sprint Review
 
 En el Sprint 4 se mantuvo el despliegue continuo en la nube conectando los repositorios principales de GitHub con Render y GitHub Pages:
 
-1. **Backend API (`jouletracker-api-kmok.onrender.com`):** Servicio Docker en Render desplegado desde `main` (`90e16a9`) conectado a PostgreSQL en **Supabase**, con variables de entorno para JWT, Brevo y Stripe.
-2. **Frontend Web App (`jouletracker-front.onrender.com`):** Sitio estático en Render desplegado desde `master` (`79d7474`), incluyendo el enrutamiento SPA (`_redirects`), soporte bilingüe (`ES`/`EN`) y el nuevo favicon SVG corporativo.
+1. **Backend API (`jouletracker-api-kmok.onrender.com`):** Servicio Docker en Render desplegado desde `main` (`6e95002`) conectado a PostgreSQL en **Supabase**, con variables de entorno para JWT, Brevo y Stripe.
+2. **Frontend Web App (`jouletracker-front.onrender.com`):** Sitio estático en Render desplegado desde `master` (`50bfe7d`), incluyendo el enrutamiento SPA (`_redirects`), soporte bilingüe (`ES`/`EN`) y el nuevo favicon SVG corporativo.
 3. **Landing Page (`jouletracker.github.io/JouleTracker-LandingPage/`):** Despliegue estático automático vía **GitHub Pages** desde `main` (`2f2a23f`).
 
 ![Resumen de servicios activos desplegados en Render en Sprint 4](report/images/SprintReview/sprint4-render-overview.png)
