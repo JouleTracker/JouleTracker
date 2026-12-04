@@ -2146,7 +2146,7 @@ Para este proyecto, el diagrama detalla la relación entre la plataforma y sus p
 
 El propósito de esta vista es proporcionar una comprensión clara y no técnica del alcance del sistema, el flujo principal de valor y sus dependencias tecnológicas externas.
 
-![context](report/images/Architecture-Diagrams/C4Context.png)
+![context](report/images/Architecture-Diagrams/C4Context01.png)
 
 ### 4.6.3. Software Architecture Container Diagrams
 
@@ -2157,7 +2157,7 @@ Para la plataforma JouleTracker, el diagrama ilustra una separación arquitectó
 
 Adicionalmente, esta vista mapea el flujo de los datos especificando los protocolos de comunicación utilizados (como llamadas HTTPS/REST y conexiones a base de datos). También evidencia que es la Backend API la que asume la responsabilidad exclusiva de orquestar la ingesta directa desde los sensores IoT y la integración segura con los servicios de terceros (Stripe y Brevo) identificados en el nivel anterior.
 
-![container](report/images/Architecture-Diagrams/C4Container.png)
+![container](report/images/Architecture-Diagrams/C4Container01.png)
 
 
 ### 4.6.4. Software Architecture Components Diagrams
