@@ -63,7 +63,7 @@
 </div>
 
 <p align="center">
-    <strong>Noviembre, 2026</strong>
+    <strong>Diciembre, 2026</strong>
 </p>
 
 <div style="page-break-after: always;"></div>
@@ -360,10 +360,35 @@ En esta sección se presentan las métricas de colaboración obtenidas mediante 
     - [4.6.2. Software Architecture Context Diagram](#462-software-architecture-context-diagram)
     - [4.6.3. Software Architecture Container Diagrams](#463-software-architecture-container-diagrams)
     - [4.6.4. Software Architecture Components Diagrams](#464-software-architecture-components-diagrams)
+      - [Backend API — Component Diagram](#backend-api--component-diagram)
+      - [Web Application — Component Diagram](#web-application--component-diagram)
+      - [Landing Page — Component Diagram](#landing-page--component-diagram)
   - [4.7. Software Object-Oriented Design](#47-software-object-oriented-design)
     - [4.7.1. Class Diagrams](#471-class-diagrams)
       - [4.7.1.1. Backend API Class Diagrams (RESTful Web Services)](#4711-backend-api-class-diagrams-restful-web-services)
+        - [IAM – identidad y autenticación](#iam--identidad-y-autenticación)
+        - [IAM – recuperación y verificación](#iam--recuperación-y-verificación)
+        - [Users – gestión y moderación](#users--gestión-y-moderación)
+        - [Devices – dispositivos y sensores](#devices--dispositivos-y-sensores)
+        - [Devices – servicios y controladores](#devices--servicios-y-controladores)
+        - [Energy – mediciones y consultas](#energy--mediciones-y-consultas)
+        - [Alerts – gestión de alertas](#alerts--gestión-de-alertas)
+        - [Alerts – metas mensuales](#alerts--metas-mensuales)
+        - [Alerts – umbrales y preferencias](#alerts--umbrales-y-preferencias)
+        - [Billing – suscripciones](#billing--suscripciones)
+        - [Business Energy – áreas de negocio](#business-energy--áreas-de-negocio)
+        - [Monitoring Space – configuración del hogar](#monitoring-space--configuración-del-hogar)
+        - [Recommendations – recomendaciones](#recommendations--recomendaciones)
       - [4.7.1.2. Frontend Web Application Class Diagram (JouleTracker Web App)](#4712-frontend-web-application-class-diagram-jouletracker-web-app)
+        - [Angular – IAM y suscripciones](#angular--iam-y-suscripciones)
+        - [Angular – dispositivos](#angular--dispositivos)
+        - [Angular – sensores](#angular--sensores)
+        - [Angular – consumo y metas](#angular--consumo-y-metas)
+        - [Angular – alertas](#angular--alertas)
+        - [Angular – áreas de negocio](#angular--áreas-de-negocio)
+        - [Angular – configuración](#angular--configuración)
+        - [Angular – reportes y recomendaciones](#angular--reportes-y-recomendaciones)
+        - [Angular – administración](#angular--administración)
       - [4.7.1.3. Landing Page](#4713-landing-page)
   - [4.8. Database Design](#48-database-design)
     - [4.8.1. Database Diagrams](#481-database-diagrams)
@@ -439,13 +464,21 @@ En esta sección se presentan las métricas de colaboración obtenidas mediante 
         - [Capturas de la documentación interactiva y pruebas en vivo en Swagger UI (Render)](#capturas-de-la-documentación-interactiva-y-pruebas-en-vivo-en-swagger-ui-render)
       - [5.2.3.7. Software Deployment Evidence for Sprint Review](#5237-software-deployment-evidence-for-sprint-review)
       - [5.2.3.8. Team Collaboration Insights during Sprint](#5238-team-collaboration-insights-during-sprint)
-    - [5.2.4 Sprint 4](#524-sprint-4)
-      - [5.2.4.1 Sprint Planning](#5241-sprint-planning)
-      - [5.2.4.2 Aspect Leaders and Collaborators](#5242-aspect-leaders-and-collaborators)
+  - [5.2.4 Sprint 4](#524-sprint-4)
+  - [5.2.4.1 Sprint Planning](#5241-sprint-planning)
+  - [5.2.4.2 Aspect Leaders and Collaborators](#5242-aspect-leaders-and-collaborators)
       - [5.2.4.3. Sprint Backlog 4](#5243-sprint-backlog-4)
       - [5.2.4.4. Development Evidence for Sprint Review](#5244-development-evidence-for-sprint-review)
       - [5.2.4.5. Execution Evidence for Sprint Review](#5245-execution-evidence-for-sprint-review)
+        - [Pruebas Automatizadas y Compilación Verificadas (Sprint 4)](#pruebas-automatizadas-y-compilación-verificadas-sprint-4)
+        - [Consumo Energético, Meta Mensual y Comparativa por Período (`/consumo`)](#consumo-energético-meta-mensual-y-comparativa-por-período-consumo)
+        - [Reportes y Evolución de Consumo (`/reportes`)](#reportes-y-evolución-de-consumo-reportes)
+        - [Alertas Inteligentes y Umbral Mensual (`/alertas`)](#alertas-inteligentes-y-umbral-mensual-alertas)
+        - [Configuración del Hogar y Planes de Suscripción (`/configuracion`)](#configuración-del-hogar-y-planes-de-suscripción-configuracion)
+        - [Landing Page — Sección Solución (`US-09`)](#landing-page--sección-solución-us-09)
       - [5.2.4.6. Services Documentation Evidence for Sprint Review](#5246-services-documentation-evidence-for-sprint-review)
+        - [Controladores nuevos y actualizados en Sprint 4 (`base /api/v1`)](#controladores-nuevos-y-actualizados-en-sprint-4-base-apiv1)
+        - [Sintaxis de llamada, pruebas en vivo (*Try it out*) y respuestas JSON verificadas en Swagger UI](#sintaxis-de-llamada-pruebas-en-vivo-try-it-out-y-respuestas-json-verificadas-en-swagger-ui)
       - [5.2.4.7. Software Deployment Evidence for Sprint Review](#5247-software-deployment-evidence-for-sprint-review)
       - [5.2.4.8. Team Collaboration Insights during Sprint](#5248-team-collaboration-insights-during-sprint)
   - [5.3. Validation Interviews (Etapa de Validación del Producto)](#53-validation-interviews-etapa-de-validación-del-producto)
@@ -4295,10 +4328,10 @@ Videos de exposición del proyecto. La relación se amplía con cada entrega.
 
 | Entrega | Título | URL |
 | --- | --- | --- |
-| AV1 | Exposición AV1 – Sprint Review (Semana 4) | https://upcedupe-my.sharepoint.com/:v:/g/personal/u202512856_upc_edu_pe/IQCcVnA86T4QTr-Q8NM1xCGmAQ0SN2movemV7qMLGIxLcds?e=YFStMk&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D |
-| TB1 | Exposición TB1 – Stage Review (Semana 7) | https://upcedupe-my.sharepoint.com/:v:/g/personal/u202512856_upc_edu_pe/IQDHEEgDAwjZSqynvDDqvoyEAYup7Bumkv5MLIfQlF9XzUc?e=uBKBns |
-| AV2 | Exposición AV2 – Sprint Review (Semana 12) | https://drive.google.com/file/d/1mfNkhpM8lRtFV0cmCwdj6kuTZ_nlUFIE/view?usp=drivesdk |
-| TB2 | Exposición TB2 – Release Review / Trabajo Final (Semana 15) | https://upcedupe-my.sharepoint.com/:v:/g/personal/u202512856_upc_edu_pe/IQAva8V_-tUYR7tYUKN1j79iARn48gV9m6equ4HDwFiEneg?e=SFmF1M&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D |
+| AV1 | Exposición AV1 – Sprint Review (Semana 4) | https://upcedupe-my.sharepoint.com/:v:/g/personal/u202512856_upc_edu_pe/IQCcVnA86T4QTr-Q8NM1xCGmARAslwbuT_9wgVwdrdx_44Q?e=QQ8m8H&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D |
+| TB1 | Exposición TB1 – Stage Review (Semana 7) | https://upcedupe-my.sharepoint.com/:v:/g/personal/u202512856_upc_edu_pe/IQDHEEgDAwjZSqynvDDqvoyEAVrjqr6ky0nO2RJdMH_ejFc?e=mA60n6&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D |
+| AV2 | Exposición AV2 – Sprint Review (Semana 12) | https://upcedupe-my.sharepoint.com/:v:/g/personal/u202314186_upc_edu_pe/IQCCQng1VL_oTJff7PD9302XAXhIHnfeN-oHnHmSJds-M9M?e=gbV2eF&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D |
+| TB2 | Exposición TB2 – Release Review / Trabajo Final (Semana 15) | https://upcedupe-my.sharepoint.com/:v:/g/personal/u202512856_upc_edu_pe/IQAva8V_-tUYR7tYUKN1j79iAWnFWH7bwZtZ_z90-9dnqHk?e=8NV9zq&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D |
 
 <div style="page-break-before: always;"></div>
 
@@ -4384,11 +4417,11 @@ Fuentes editables de las vistas de la sección 4.7.1, actualizadas al cierre del
 | Video | Contenido | Plataforma | URL |
 | --- | --- | --- | --- |
 | Needfinding Interviews (entrevistas 1 a 5) | Entrevistas a representantes de ambos segmentos objetivo | Microsoft Stream | https://upcedupe-my.sharepoint.com/:v:/g/personal/u202314186_upc_edu_pe/IQBkzQzRmAaoS5LFmM1r1DC5Af0gnGXJmTsmMaAUnjQgkds?e=eIdl0O&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifSwicGxheWJhY2tPcHRpb25zIjp7fX0%3D |
-| Needfinding Interviews (entrevista 6) | Entrevista al tercer representante del segmento de hogares | Microsoft Stream | https://upcedupe-my.sharepoint.com/:v:/g/personal/u202314186_upc_edu_pe/IQDB16irH02WS5laTL__j-iKAfsOETJD9oBPkazEy9YJjR4?e=qIzO0l&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifSwicGxheWJhY2tPcHRpb25zIjp7InN0YXJ0VGltZUluU2Vjb25kcyI6MTU1MC44Mn19 |
+| Needfinding Interviews (entrevista 6) | Entrevista al tercer representante del segmento de hogares | Microsoft Stream | https://upcedupe-my.sharepoint.com/:v:/g/personal/u202314186_upc_edu_pe/IQBkzQzRmAaoS5LFmM1r1DC5Af0gnGXJmTsmMaAUnjQgkds?e=cgHPmO&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifSwicGxheWJhY2tPcHRpb25zIjp7InN0YXJ0VGltZUluU2Vjb25kcyI6MTY0OC44fX0%3D |
 | Prototype Navigation | Recorrido del prototipo de la Web Application elaborado en Figma | Google Drive | https://drive.google.com/file/d/1NVVftMkgkf8UINHr9ddtzFL6ZltgTxzm/view?usp=sharing |
 | Product Navigation – Sprint 1 | Ejecución de la Landing Page desplegada | Google Drive | https://drive.google.com/file/d/1v6G61TiA350A7FiNq-jFrFq6u096fupr/view?usp=sharing |
 | Product Navigation – Sprint 2 | Ejecución de la Web Application desplegada | Microsoft Stream | https://upcedupe-my.sharepoint.com/:v:/g/personal/u202314186_upc_edu_pe/IQA44UOoizuXTKtjNNVSucmHAaF7QsB-ggFVLe-lBus9X34?e=YKwjz8&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D |
 | Validation Interviews – Sprint 3 | Video consolidado de las entrevistas de validación. Los enlaces por entrevista figuran en la sección 5.3.2. | Google Vids | https://docs.google.com/videos/d/1pbwGMrpZxYrKGhcpf_nmrQ2SVKcwi-aBl0wV3Ilaba0/play?usp=sharing |
-| Product Navigation – TB2 (Trabajo Final) | Ejecución de la Web Application integrada al cierre de TB2 | Microsoft Stream | https://upcedupe-my.sharepoint.com/:v:/g/personal/u202512856_upc_edu_pe/IQB_oOmEvOWWTpSihwbbYSuqAemlIIWgSLJT5xb47oeXVB4?e=X4zK8g&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D |
+| Product Navigation – TB2 (Trabajo Final) | Ejecución de la Web Application integrada al cierre de TB2 | Microsoft Stream | https://upcedupe-my.sharepoint.com/:v:/g/personal/u202512856_upc_edu_pe/IQB_oOmEvOWWTpSihwbbYSuqAbcf4qVctFnN4MB3S-rDSxE?e=dpj4p6&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D |
 | About-the-Product | Video promocional del producto (versión TB2, incrustada en la Landing Page) | YouTube / Google Vids | https://www.youtube.com/watch?v=_wIrnUZp1Yw |
 | About-the-Team | Sesión de trabajo, roles del equipo y aprendizajes del desarrollo de JouleTracker (versión Sprint 3 vigente en TB2, incrustada en la Landing Page) | YouTube | https://www.youtube.com/watch?v=QbeDnsBkNYQ |
