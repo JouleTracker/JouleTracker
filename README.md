@@ -175,6 +175,7 @@
 | 13.8    | 16/11/2026 | Jara Espinoza Miguel Angel           | Consolidación AV2 (`Insights AV2`, `5.1`, commits `5.2.3.4`, 16 controladores Swagger `5.2.3.6`, evidencias `5.3.3`, `5.4`, `Student Outcome 3` y Anexos) |
 | 13.9    | 25/11/2026 | Jara Espinoza Miguel Angel           | Correcciones de mejora continua, erratas y evidencias GitHub post-AV2: unificación de edad (`24 años`) en Entrevista #6, migración de la Tabla de Contenidos a anclas internas `#` (`111/111`), corrección de `Team Volta` → `VoltLab`, `Caratula` → `Carátula`, `Empeiza` → `Empieza`, captura de la organización en GitHub y actualización de capturas completas de GitHub Insights para los 4 repositorios |
 | 14.0    | 01/12/2026 | Matihues Quevedo Mijail Alexander    | Actualización de Student Outcome 3 (`TB2`), Conclusiones y Recomendaciones finales (`TB2`), estructura de `Insights TB2` y Anexos A y E |
+| 14.1    | 04/12/2026 | Jara Espinoza Miguel Angel           | Consolidación final TB2: Sprint 4 (5.2.4.1–5.2.4.8), diagramas C4/UML/BD Sprint 4 (Cap. IV), Swagger Try it out, Insights TB2, Student Outcome 3 TB2, Product Backlog Done, corrección de anclas en Tabla de Contenidos y enlaces de exposición TB1/TB2 en Anexo A |
 
 ---
 
@@ -182,7 +183,7 @@
 
 # Project Report Collaboration Insights
 
-Todas las actividades asignadas a lo largo del proyecto (AV1, TB1 y AV2) se encuentran documentadas en los repositorios de GitHub pertenecientes a la organización de VoltLab, accesible en el siguiente enlace:
+Todas las actividades asignadas a lo largo del proyecto (AV1, TB1, AV2 y TB2) se encuentran documentadas en los repositorios de GitHub pertenecientes a la organización de VoltLab, accesible en el siguiente enlace:
 
 Organización JouleTracker : https://github.com/JouleTracker
 
@@ -362,13 +363,8 @@ En esta sección se presentan las métricas de colaboración obtenidas mediante 
   - [4.7. Software Object-Oriented Design](#47-software-object-oriented-design)
     - [4.7.1. Class Diagrams](#471-class-diagrams)
       - [4.7.1.1. Backend API Class Diagrams (RESTful Web Services)](#4711-backend-api-class-diagrams-restful-web-services)
-        - [Consumption Analysis Context](#consumption-analysis-context)
-        - [Device Management Context](#device-management-context)
-        - [Sensors Monitoring Context](#sensors-monitoring-context)
-        - [Alerts Management Context](#alerts-management-context)
-        - [Recommendation Management Context](#recommendation-management-context)
-        - [IAM Context](#iam-context)
       - [4.7.1.2. Frontend Web Application Class Diagram (JouleTracker Web App)](#4712-frontend-web-application-class-diagram-jouletracker-web-app)
+      - [4.7.1.3. Landing Page](#4713-landing-page)
   - [4.8. Database Design](#48-database-design)
     - [4.8.1. Database Diagrams](#481-database-diagrams)
       - [1. IAM and User Management Database Diagram](#1-iam-and-user-management-database-diagram)
@@ -443,15 +439,15 @@ En esta sección se presentan las métricas de colaboración obtenidas mediante 
         - [Capturas de la documentación interactiva y pruebas en vivo en Swagger UI (Render)](#capturas-de-la-documentación-interactiva-y-pruebas-en-vivo-en-swagger-ui-render)
       - [5.2.3.7. Software Deployment Evidence for Sprint Review](#5237-software-deployment-evidence-for-sprint-review)
       - [5.2.3.8. Team Collaboration Insights during Sprint](#5238-team-collaboration-insights-during-sprint)
-  - [5.2.4 Sprint 4](#524-sprint-4)
-  - [5.2.4.1 Sprint Planning](#5241-sprint-planning)
-  - [5.2.4.2 Aspect Leaders and Collaborators](#5242-aspect-leaders-and-collaborators)
-    - [5.2.4.3. Sprint Backlog 4](#5243-sprint-backlog-4)
-    - [5.2.4.4. Development Evidence for Sprint Review](#5244-development-evidence-for-sprint-review)
-    - [5.2.4.5. Execution Evidence for Sprint Review](#5245-execution-evidence-for-sprint-review)
-    - [5.2.4.6. Services Documentation Evidence for Sprint Review](#5246-services-documentation-evidence-for-sprint-review)
-    - [5.2.4.7. Software Deployment Evidence for Sprint Review](#5247-software-deployment-evidence-for-sprint-review)
-    - [5.2.4.8. Team Collaboration Insights during Sprint](#5248-team-collaboration-insights-during-sprint)
+    - [5.2.4 Sprint 4](#524-sprint-4)
+      - [5.2.4.1 Sprint Planning](#5241-sprint-planning)
+      - [5.2.4.2 Aspect Leaders and Collaborators](#5242-aspect-leaders-and-collaborators)
+      - [5.2.4.3. Sprint Backlog 4](#5243-sprint-backlog-4)
+      - [5.2.4.4. Development Evidence for Sprint Review](#5244-development-evidence-for-sprint-review)
+      - [5.2.4.5. Execution Evidence for Sprint Review](#5245-execution-evidence-for-sprint-review)
+      - [5.2.4.6. Services Documentation Evidence for Sprint Review](#5246-services-documentation-evidence-for-sprint-review)
+      - [5.2.4.7. Software Deployment Evidence for Sprint Review](#5247-software-deployment-evidence-for-sprint-review)
+      - [5.2.4.8. Team Collaboration Insights during Sprint](#5248-team-collaboration-insights-during-sprint)
   - [5.3. Validation Interviews (Etapa de Validación del Producto)](#53-validation-interviews-etapa-de-validación-del-producto)
     - [5.3.1. Diseño de Entrevistas](#531-diseño-de-entrevistas)
     - [5.3.2. Registro de Entrevistas](#532-registro-de-entrevistas)
@@ -4302,7 +4298,7 @@ Videos de exposición del proyecto. La relación se amplía con cada entrega.
 | AV1 | Exposición AV1 – Sprint Review (Semana 4) | https://upcedupe-my.sharepoint.com/:v:/g/personal/u202512856_upc_edu_pe/IQCcVnA86T4QTr-Q8NM1xCGmAQ0SN2movemV7qMLGIxLcds?e=YFStMk&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D |
 | TB1 | Exposición TB1 – Stage Review (Semana 7) | https://upcedupe-my.sharepoint.com/:v:/g/personal/u202512856_upc_edu_pe/IQDHEEgDAwjZSqynvDDqvoyEAYup7Bumkv5MLIfQlF9XzUc?e=uBKBns |
 | AV2 | Exposición AV2 – Sprint Review (Semana 12) | https://drive.google.com/file/d/1mfNkhpM8lRtFV0cmCwdj6kuTZ_nlUFIE/view?usp=drivesdk |
-| TB2 | Exposición TB2 – Release Review / Trabajo Final (Semana 15) | *Pendiente enlace de exposición con PPT* |
+| TB2 | Exposición TB2 – Release Review / Trabajo Final (Semana 15) | https://upcedupe-my.sharepoint.com/:v:/g/personal/u202512856_upc_edu_pe/IQAva8V_-tUYR7tYUKN1j79iARn48gV9m6equ4HDwFiEneg?e=SFmF1M&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D |
 
 <div style="page-break-before: always;"></div>
 
@@ -4322,10 +4318,10 @@ Videos de exposición del proyecto. La relación se amplía con cada entrega.
 
 | Producto | Entrega | Plataforma | URL |
 | --- | --- | --- | --- |
-| Landing Page | AV1, actualizada en TB1 y AV2 | GitHub Pages | https://jouletracker.github.io/JouleTracker-LandingPage/ |
-| Web Application integrada con el RESTful API | AV2 (Sprint 3) | Render | https://jouletracker-front.onrender.com/ |
-| RESTful API: documentación OpenAPI en Swagger UI | AV2 (Sprint 3) | Render | https://jouletracker-api-kmok.onrender.com/swagger-ui/index.html |
-| RESTful API: URL base de los endpoints | AV2 (Sprint 3) | Render | `https://jouletracker-api-kmok.onrender.com` |
+| Landing Page | AV1, actualizada en TB1, AV2 y TB2 | GitHub Pages | https://jouletracker.github.io/JouleTracker-LandingPage/ |
+| Web Application integrada con el RESTful API | AV2 (Sprint 3) y TB2 (Sprint 4) | Render | https://jouletracker-front.onrender.com/ |
+| RESTful API: documentación OpenAPI en Swagger UI | AV2 (Sprint 3) y TB2 (Sprint 4) | Render | https://jouletracker-api-kmok.onrender.com/swagger-ui/index.html |
+| RESTful API: URL base de los endpoints | AV2 (Sprint 3) y TB2 (Sprint 4) | Render | `https://jouletracker-api-kmok.onrender.com` |
 | Web Application con datos simulados | TB1 (Sprint 2) | Render | https://jouletracker-app.onrender.com/ |
 | Servidor de datos simulados (json-server): URL base | TB1 (Sprint 2) | Render | `https://jouletracker-api.onrender.com` |
 
