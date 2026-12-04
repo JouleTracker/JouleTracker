@@ -4028,7 +4028,7 @@ Durante el video se recorre tanto la Landing Page promocional como la aplicació
 
 * **Duración:** Formato promocional breve (entre `1` y `3` minutos).
 * **Videos de About the Product:**
-  * **YouTube:** https://www.youtube.com/watch?v=UYQWInpBB8s (incrustado en la sección `#solucion` de la Landing Page).
+  * **YouTube (versión final TB2):** https://www.youtube.com/watch?v=_wIrnUZp1Yw (incrustado en la sección `#solucion` de la Landing Page).
   * **Google Videos:** https://docs.google.com/videos/d/1bumlQ-HWnqWWbWQpgBiuDvokOq7Y1ieCQH4nA5uWWbA/edit
 
 ![Pantalla de inicio de sesión de JouleTracker](report/images/about-product.png)
@@ -4134,7 +4134,7 @@ El video documenta la retrospectiva del proceso de trabajo colaborativo a lo lar
 **Figura:** Cuadro de presentación del equipo VoltLab en el video About the Team.
 
 * **Video de About the Team:**
-  * **YouTube:** https://www.youtube.com/watch?v=QbeDnsBkNYQ (versión consolidada desde el Sprint 3 y vigente para TB2, incrustada en la sección `#sobre-nosotros` de la Landing Page).
+  * **YouTube:** https://www.youtube.com/watch?v=QbeDnsBkNYQ (versión vigente para TB2, incrustada en la sección `#sobre-nosotros` de la Landing Page).
 
 ---
 
@@ -4390,5 +4390,5 @@ Fuentes editables de las vistas de la sección 4.7.1, actualizadas al cierre del
 | Product Navigation – Sprint 2 | Ejecución de la Web Application desplegada | Microsoft Stream | https://upcedupe-my.sharepoint.com/:v:/g/personal/u202314186_upc_edu_pe/IQA44UOoizuXTKtjNNVSucmHAaF7QsB-ggFVLe-lBus9X34?e=YKwjz8&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D |
 | Validation Interviews – Sprint 3 | Video consolidado de las entrevistas de validación. Los enlaces por entrevista figuran en la sección 5.3.2. | Google Vids | https://docs.google.com/videos/d/1pbwGMrpZxYrKGhcpf_nmrQ2SVKcwi-aBl0wV3Ilaba0/play?usp=sharing |
 | Product Navigation – TB2 (Trabajo Final) | Ejecución de la Web Application integrada al cierre de TB2 | *Pendiente* | *Pendiente enlace* |
-| About-the-Product | Video promocional del producto, incrustado en la Landing Page | YouTube / Google Vids | https://www.youtube.com/watch?v=UYQWInpBB8s <br> *Actualizar si hay nueva URL TB2* |
+| About-the-Product | Video promocional del producto (versión TB2, incrustada en la Landing Page) | YouTube / Google Vids | https://www.youtube.com/watch?v=_wIrnUZp1Yw |
 | About-the-Team | Sesión de trabajo, roles del equipo y aprendizajes del desarrollo de JouleTracker (versión Sprint 3 vigente en TB2, incrustada en la Landing Page) | YouTube | https://www.youtube.com/watch?v=QbeDnsBkNYQ |
